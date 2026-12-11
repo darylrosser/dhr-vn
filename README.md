@@ -1,8 +1,8 @@
-# dhr.vn: terminal edition
+# dhr.vn
 
 The fast, accessible base layer of dhr.vn: a calm reader layout for the home page,
-posts and pages, with a working command line in the header's `$` prompt. The 3D warehouse ("world mode") is planned to load
-on top of this later; nothing here depends on it.
+posts and pages. The 3D workshop ("world mode") loads on top of this on capable
+devices; nothing here depends on it.
 
 The existing site in `../DHR.vn` is untouched. Content was copied from it once.
 
@@ -20,12 +20,13 @@ No dependencies. Node 20+.
 | Path | What |
 |------|------|
 | `content/posts/*.html` | Blog posts. HTML fragment with a JSON comment on top (`title`, `date`, `description`, optional `cover`, `excerpt`, `draft`). File name = slug. |
-| `content/pages/*.html` | Regular pages (`about`, `contact`). Same format; `nav` = which nav item to highlight. |
+| `content/pages/*.html` | Regular pages (`about`, `contact`). Same format; `nav` = which nav item to highlight; `contents` = the few words beside it in the home page's contents. |
 | `build.mjs` | Templates + build + dev server. |
 | `src/css/base.css` | Tokens (night / paper themes), footer. |
-| `src/css/reader.css` | Top bar (and its command line), home, posts, pages, blog index, contact form. |
-| `src/js/prompt.js` | The header prompt's commands on every page: `help`, `ls`, `cd`, `exit`… (`/` to focus; progressive enhancement). |
-| `src/js/theme.js` | auto / paper / night toggle on reader pages. |
+| `src/css/reader.css` | Top bar, posts, pages, contact form, and the contents rows (home, Writing). |
+| `src/js/peek.js` | Hovering a contents row shows what's behind it in the left margin (wide screens with a mouse). |
+| `src/js/prompt.js` | The old header command line. No longer loaded since the move away from the terminal look. |
+| `src/js/theme.js` | Light / dark override switch in the footer (default: follow the browser). |
 | `public/` | Copied to `dist/` as-is (images, `_headers`). |
 
 ## New post
@@ -56,7 +57,7 @@ you click to open their page in place.
 
 - **`uplink.js`** (every page): loads `world.js` in the background on capable devices
   (WebGL2, no Save-Data, `deviceMemory` >= 4 when reported) and wires every `[data-jack]`
-  control. The header prompt narrates it via `DHRUplink.on()` (`exit` jacks out).
+  control (the footer's "Step into the workshop").
 - **Jack out:** the page's live `<main>` moves onto the monitor
   (`CSS3DRenderer`, sized to the window) and the camera starts where it fills the window; the
   robot arm (`arm.js`) yanks the plug out of your neck and you get up from the desk.
@@ -76,9 +77,10 @@ you click to open their page in place.
 
 ## Rules of thumb
 
-- The text is never themed: proportional serif, ~68ch, no effects on body copy. Terminal
-  flavour goes in the top bar, kicker line, headings' `##`, and footer.
-- Every prompt command has a normal link equivalent; every page works with JS off.
+- The text is never themed: Lora, ~68ch, no effects on body copy. Mono is only for code;
+  the CRT faces stay in the workshop, the About case file and the footer band.
+- The home page is the intro, then the site's contents (built from posts, pages and the
+  shelf's data.js at build time). Every page works with JS off.
 - `/reading/` is a CSS bookcase (no three.js); its import map is only there for world mode.
 - Adding a book to `/reading/`: drop its cover in `public/reading/covers/<isbn>.jpg`, then run
   `npm run thumbs` to make its small shelf cover (until then the shelf uses the full one).

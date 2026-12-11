@@ -19,7 +19,6 @@
 
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --font-crt: 'Share Tech Mono', var(--font-mono);
-  --font-display: 'Orbitron', 'Eurostile', sans-serif;
   --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
 
   color-scheme: dark;
@@ -86,7 +85,7 @@ a { color: var(--link); }
 a:hover { color: var(--link-hover); }
 
 :focus-visible {
-  outline: 2px solid var(--teal);
+  outline: 2px solid var(--link);
   outline-offset: 3px;
 }
 
@@ -98,7 +97,7 @@ a:hover { color: var(--link-hover); }
   padding: .5rem .8rem;
   background: var(--amber);
   color: #000;
-  font: 600 .85rem var(--font-mono);
+  font: 600 .9rem var(--font-serif);
   text-decoration: none;
 }
 .skip-link:focus { top: 1rem; }
@@ -109,8 +108,7 @@ a:hover { color: var(--link-hover); }
 
 .foot {
   margin-top: 6rem;
-  font-family: var(--font-mono);
-  font-size: .8rem;
+  font-size: .9rem;
   color: var(--ink-dim);
 }
 
@@ -196,10 +194,32 @@ a:hover { color: var(--link-hover); }
 }
 .foot-nav { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
 .foot-nav a { color: var(--ink-soft); text-decoration: none; }
-.foot-nav a::before { content: './'; color: var(--ink-dim); }
 .foot-nav a:hover { color: var(--link-hover); }
 .foot-meta { margin: 0; }
-.foot-dim { opacity: .6; }
+.foot-switches { display: flex; flex-wrap: wrap; gap: .5rem; }
+.theme-toggle, .foot-jack {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  font: .85rem var(--font-serif);
+  color: var(--ink-soft);
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: .3rem .85rem .3rem .7rem;
+  cursor: pointer;
+  transition: color .15s, border-color .15s;
+}
+.foot-jack { padding-left: .85rem; }
+.theme-toggle:hover, .foot-jack:hover { color: var(--ink); border-color: var(--ink-dim); }
+.foot-jack[hidden] { display: none; }
+/* half-filled circle: light / dark */
+.theme-toggle-icon {
+  width: .8em; height: .8em;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
 .foot-badges { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; image-rendering: pixelated; }
 .foot-badges a { display: block; }
 .foot-badges img { display: block; width: 88px; height: 31px; }
@@ -212,3 +232,12 @@ a:hover { color: var(--link-hover); }
     scroll-behavior: auto !important;
   }
 }
+
+/* Page to page: matching titles (a contents row and the page's heading, a
+   homepage spine and its book on the shelf) glide across instead of cutting. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
+::view-transition-group(*) { animation-duration: 380ms; animation-timing-function: cubic-bezier(.3, 0, .15, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }

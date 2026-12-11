@@ -1,4 +1,4 @@
-// Theme button: the site follows your system (auto) until you click. A click
+// Theme switch (in the footer): the site follows your system (auto) until you click. A click
 // flips to the opposite of what you're seeing (dark → paper, paper → dark).
 // Flipping back to what your system wants returns to auto.
 (function () {
@@ -10,10 +10,11 @@
   const system = () => (systemDark.matches ? 'night' : 'paper');
   const showing = () => root.dataset.theme || system();
 
+  const label = button.querySelector('.theme-toggle-label');
   const render = () => {
     const next = showing() === 'night' ? 'light' : 'dark';
-    button.setAttribute('aria-label', `Switch to ${next} mode`);
-    button.title = `Switch to ${next} mode`;
+    if (label) label.textContent = `${next[0].toUpperCase()}${next.slice(1)} mode`;
+    button.title = root.dataset.theme ? 'Click again to follow your system' : 'Following your system';
   };
 
   button.addEventListener('click', () => {

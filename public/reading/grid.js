@@ -380,3 +380,17 @@ setBookCounter(booksForYear(CURRENT_YEAR, 'oldest'));
 updateGenreFilterLabels();
 render();
 syncToolbar();
+
+// Deep link from the homepage shelf: /reading/#book-<id> brings that book into
+// view and opens it, once the cover has had a moment to land.
+(function openFromHash() {
+  const m = location.hash.match(/^#book-(.+)$/);
+  if (!m) return;
+  const id = decodeURIComponent(m[1]);
+  const book = booksForYear(CURRENT_YEAR, sortKey).find(b => String(b.id) === id);
+  const cell = book && cells.get(book.id);
+  if (!cell) return;
+  cell.scrollIntoView({ block: 'center' });
+  history.replaceState(null, '', location.pathname + location.search);
+  setTimeout(() => openBook(book, cell), reduceMotion.matches ? 0 : 520);
+})();

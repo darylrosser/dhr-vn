@@ -18,7 +18,7 @@ body {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.9rem 1rem 0.2rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-serif);
   font-size: 0.78rem;
 }
 .book-counter {
@@ -67,7 +67,7 @@ body {
 
 .shelf-chip-btn {
   flex: 0 0 auto;
-  font-family: var(--font-mono);
+  font-family: var(--font-serif);
   font-size: 0.85rem;
   color: var(--ink-soft);
   background: transparent;
@@ -246,7 +246,7 @@ body.stats-page {
 .trend-axis {
   fill: var(--ink-dim);
   font-size: 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-serif);
 }
 
 .trend-line {
