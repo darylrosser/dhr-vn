@@ -16,10 +16,11 @@
 
   function capable() {
     if (!place) return false;
-    // Desktop only, on every page: phones and tablets never download three.js
-    // and the workshop (~7 MB), and get no bezel or edge exits. Same size the
-    // reading shelf's desktop layout starts at.
-    if (!window.matchMedia('(min-width: 1024px) and (min-height: 560px)').matches) return false;
+    // Computers only: a mouse and a keyboard (Esc, Esc is the way out), and a
+    // window big enough for the room. Phones and tablets never download
+    // three.js and the workshop (~7 MB). Nothing loads until it's asked for,
+    // so a narrower window (a side pane open) is fine.
+    if (!window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 720px) and (min-height: 480px)').matches) return false;
     try {
       if (!document.createElement('canvas').getContext('webgl2')) return false;
     } catch (e) { return false; }
@@ -74,6 +75,8 @@
 
   function setState(state, text) {
     up.state = state;
+    root.dataset.uplink = state;
+    if (status) status.textContent = text;
     // the bezel appears once there's a room to show behind it: the saved
     // one at once, or this page's once it has loaded
     root.classList.toggle('uplink-ready', state === 'ready' || (hasPeek && state !== 'failed'));
@@ -112,7 +115,7 @@
       })
       .catch((err) => {
         console.warn('world mode failed to load', err);
-        setState('failed', 'lost');
+        setState('failed', 'signal lost');
         if (up.pending) { up.pending = false; emit('unavailable'); }
       });
   }
@@ -216,17 +219,76 @@
     on(fn) { listeners.push(fn); },
   };
 
+  // ------------------------------------------------- the way out: Esc, Esc
+  // Nothing of the warehouse loads with the page: no preload, no bezel, no
+  // peek. Press Esc twice and the exit menu comes up, and only then does
+  // three.js and the room start loading (a head start while you choose).
+  // Choose to jack out before it's in and the page breaks up while it
+  // finishes (html.uplink-waiting, the readout counting up), then you're out.
+  // (The bezel / edge peek above is kept, just not switched on.)
+  const ESC_GAP = 450;      // ms between the two presses
+  let lastEsc = 0;
+  let menu = null;
+  let status = null;
+  // typing (Esc is the field's) or already in the world: not ours at all
+  const escOff = () => {
+    const a = document.activeElement;
+    return root.classList.contains('in-world') || !!(menu && menu.open) ||
+      !!(a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)));
+  };
+  // something open that this Esc will close: a book's card (unless it's
+  // already on its way out), the shelf's modal
+  const escClosing = () => root.classList.contains('is-modal-open') || !!document.querySelector('dialog[open]:not(.is-leaving)');
+  function openMenu() {
+    if (!menu) {
+      menu = document.createElement('dialog');
+      menu.className = 'jackmenu';
+      menu.setAttribute('aria-labelledby', 'jackmenu-title');
+      menu.innerHTML = `<p class="jackmenu-title" id="jackmenu-title">Jack out?</p>
+<div class="jackmenu-actions"><button type="button" class="jackmenu-go" autofocus>Unplug</button><button type="button" class="jackmenu-stay">Stay</button></div>`;
+      document.body.appendChild(menu);
+      menu.querySelector('.jackmenu-go').addEventListener('click', () => { menu.close(); jackOut(); });
+      menu.querySelector('.jackmenu-stay').addEventListener('click', () => menu.close());
+      menu.addEventListener('click', (e) => { if (e.target === menu) menu.close(); });
+    }
+    if (up.state === 'failed') setState('offline', '');  // a fresh try
+    start();
+    menu.showModal();
+  }
+
   function init() {
     for (const b of document.querySelectorAll('[data-jack]')) b.addEventListener('click', jackOut);
-    if (!capable()) return;
+    if (!place) return;
+    // (capable() is asked at the moment of the Esc, Esc: the window may have changed since)
     root.classList.add('has-uplink');
-    loadSavedPeek();
-    if (hasPeek) root.classList.add('uplink-ready');
     for (const b of document.querySelectorAll('[data-jack]')) b.hidden = false;
-    watchEdges();
+    // the readout while it loads (and "signal lost" if it can't)
+    status = document.createElement('p');
+    status.className = 'jack-status';
+    status.setAttribute('role', 'status');
+    document.body.appendChild(status);
+    listeners.push((type) => {
+      if (type !== 'unavailable') return;
+      root.classList.add('uplink-lost');
+      setTimeout(() => root.classList.remove('uplink-lost'), 2600);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || e.repeat) return;
+      if (escOff() || !capable()) { lastEsc = 0; return; }
+      const now = performance.now();
+      // closing something still counts as the first press: Esc to shut a
+      // book, one more out of habit, and you've found the way out
+      if (escClosing()) { lastEsc = now; return; }
+      e.preventDefault();  // ours: otherwise macOS beeps at an Esc nothing took
+      if (now - lastEsc < ESC_GAP) {
+        lastEsc = 0;
+        // this Esc is spent: left alone, its default would close the menu it opens
+        e.preventDefault();
+        setTimeout(openMenu, 0);
+      } else lastEsc = now;
+    });
     if (kind === 'terminal') return; // terminal.js starts the uplink after its boot
-    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1));
-    setTimeout(() => idle(start, { timeout: 3000 }), location.hash === '#world' ? 0 : 1500);
+    if (location.hash === '#world') jackOut();  // a link straight to the phone
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

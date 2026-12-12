@@ -1,9 +1,11 @@
-// The reading shelf: a bookcase of covers in plain HTML/CSS. Each cover is a
-// small CSS "book": back board, a stack of page edges, the cover with a hinge
-// crease near the spine. Hover (or a tap, on touch) swings the cover open;
-// on touch the notes appear just after, so you see it open first.
+// The reading shelf: the latest year's bookcase, filling the screen (style.css).
+// The case is a self-contained widget with its own filter and sort (built per
+// year, so other years could get cases later). Covers are small CSS
+// "books": back board, a stack of page edges, the cover with a hinge crease
+// near the spine. Hover (or a tap, on touch) swings the cover open; on touch
+// the notes appear just after, so you see it open first.
 import {
-  CURRENT_YEAR, booksForYear, bookMatchesGenreFilter, updateGenreFilterLabels,
+  getBooks, parseReadDate, booksForYear, bookMatchesGenreFilter, updateGenreFilterLabels,
   setBookCounter, coverUrl, thumbUrl, escapeHtml, modalEl, fillModal, initModal,
   drawWoodGrain, rotateCanvas90
 } from './books.js';
@@ -11,21 +13,20 @@ import {
 const OPEN_DELAY_MS = 260;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-let sortKey = 'oldest';
-let genreKey = 'all';
+
 let openCell = null;
 let openBookId = null;
+let openShelf = null;
 
-const bookcase = document.getElementById('bookcase');
-const grid = document.getElementById('book-grid');
+const shelvesEl = document.getElementById('shelves');
+const template = document.getElementById('shelf-template');
+const cells = new Map(); // book id -> button (ids are unique across years)
 
-const cells = new Map(); // book id -> button
-
-// The wood (drawn in books.js), as repeating tiles.
+// The wood (drawn in books.js), as repeating tiles shared by every case.
 // Drawn at 512px and shown at half size so the grain stays crisp on retina.
 function woodTiles() {
   const set = (name, canvas) => canvas.toBlob(blob => {
-    if (blob) bookcase.style.setProperty(name, 'url(' + URL.createObjectURL(blob) + ')');
+    if (blob) document.documentElement.style.setProperty(name, 'url(' + URL.createObjectURL(blob) + ')');
   });
   const frame = drawWoodGrain(512, 'frame');
   set('--wood-frame', frame);
@@ -40,11 +41,12 @@ function pageDepth(book) {
   return Math.min(1, Math.max(0, (p - 80) / 620)).toFixed(2);
 }
 
-function buildCell(book) {
+function buildCell(book, shelf) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'gbook' + (book.type === 'audio' ? ' is-audio' : '');
   btn.dataset.id = book.id;
+  if (book.cover || book.isbn) btn.dataset.cover = book.cover || book.isbn;  // for /reading/#<this>
   btn.setAttribute('aria-label', 'Open notes for ' + book.title + (book.author ? ' by ' + book.author : ''));
   btn.style.setProperty('--depth', pageDepth(book));
   if (book.type === 'audio') btn.style.setProperty('--ar', '1'); // square covers; right size before the image loads
@@ -93,12 +95,8 @@ function buildCell(book) {
     });
   }
 
-  btn.addEventListener('click', () => { if (!btn.classList.contains('is-ghost')) openBook(book, btn); });
+  btn.addEventListener('click', () => { if (!btn.classList.contains('is-ghost')) openBook(book, btn, shelf); });
   return btn;
-}
-
-function visibleBooks() {
-  return booksForYear(CURRENT_YEAR, sortKey).filter(b => bookMatchesGenreFilter(b, genreKey));
 }
 
 // Filtering: on the desktop case, books that don't match fade to ghosts where
@@ -110,26 +108,6 @@ function ghostMode() {
 }
 let lastGhostMode = null;
 
-function render() {
-  const ghost = ghostMode();
-  lastGhostMode = ghost;
-  const books = booksForYear(CURRENT_YEAR, sortKey);
-  books.forEach(book => {
-    let cell = cells.get(book.id);
-    if (!cell) { cell = buildCell(book); cells.set(book.id, cell); }
-    const match = bookMatchesGenreFilter(book, genreKey);
-    cell.hidden = !ghost && !match;
-    cell.classList.toggle('is-ghost', ghost && !match);
-    cell.tabIndex = match ? 0 : -1;
-    if (match) cell.removeAttribute('aria-hidden'); else cell.setAttribute('aria-hidden', 'true');
-    grid.appendChild(cell); // re-append = reorder
-  });
-  layout();
-}
-
-// Empty cubbies to fill out the case, so the bottom shelf runs the full width.
-const fillers = [];
-
 // Some empty cubbies get decorations, as on the old 3D shelf: a few plain
 // books, sometimes with a plant, a jar candle or a desk lamp. Random per load,
 // with the old shelf's odds and caps.
@@ -140,8 +118,6 @@ const DECO_LAYOUTS = [
   'plant_only', 'candle_only', 'lamp_only'
 ];
 const DECO_MAX = { plant: 4, candle: 2, lamp: 2 };
-const decoUsed = { plant: 0, candle: 0, lamp: 0 };
-const decoFillRate = 0.28 + Math.random() * 0.24;
 const rand = (a, b) => a + Math.random() * (b - a);
 
 function spine() {
@@ -169,8 +145,9 @@ function decoItem(kind) {
   return el;
 }
 
-function decorate(cell) {
-  if (Math.random() >= decoFillRate) return;
+function decorate(cell, shelf) {
+  const decoUsed = shelf.decoUsed;
+  if (Math.random() >= shelf.decoFillRate) return;
   const allowed = DECO_LAYOUTS.filter(l => {
     const kind = l.includes('plant') ? 'plant' : l.includes('candle') ? 'candle' : l.includes('lamp') ? 'lamp' : null;
     return !kind || decoUsed[kind] < DECO_MAX[kind];
@@ -190,13 +167,82 @@ function decorate(cell) {
   cell.appendChild(deco);
 }
 
+// ------------------------------------------------------------ one year's case
+function makeShelf(year) {
+  const section = template.content.firstElementChild.cloneNode(true);
+  section.dataset.year = year;
+  section.setAttribute('aria-label', 'Books read in ' + year);
+  const shelf = {
+    year, section,
+    bookcase: section.querySelector('.bookcase'),
+    grid: section.querySelector('.book-grid'),
+    genreNav: section.querySelector('.shelf-genre-filter'),
+    sortNav: section.querySelector('.shelf-sort'),
+    sortKey: 'oldest',
+    genreKey: 'all',
+    fillers: [],
+    decoUsed: { plant: 0, candle: 0, lamp: 0 },
+    decoFillRate: 0.28 + Math.random() * 0.24,
+    books(sort = shelf.sortKey) { return booksForYear(year, sort); },
+    visibleBooks() { return shelf.books().filter(b => bookMatchesGenreFilter(b, shelf.genreKey)); },
+  };
+  const all = shelf.books('oldest');
+  if (!all.length) section.classList.add('is-empty');
+  // the nameplate on the case (desktop): the year, and print and audio counted apart
+  const plaque = section.querySelector('.shelf-plaque');
+  const audio = all.filter(b => b.type === 'audio').length;
+  if (all.length) plaque.textContent = year + ' · ' + (all.length - audio) + ' print · ' + audio + ' audio';
+  else plaque.remove();
+  setBookCounter(all, year, section.querySelector('.book-counter'));
+  updateGenreFilterLabels(year, shelf.genreNav);
+
+  const sync = () => {
+    shelf.sortNav.querySelectorAll('.shelf-chip-btn').forEach(b => b.classList.toggle('is-active', b.dataset.sort === shelf.sortKey));
+    shelf.genreNav.querySelectorAll('.shelf-chip-btn').forEach(b => b.classList.toggle('is-active', b.dataset.genre === shelf.genreKey));
+  };
+  shelf.sortNav.addEventListener('click', e => {
+    const btn = e.target.closest('.shelf-chip-btn');
+    if (!btn || !btn.dataset.sort || btn.dataset.sort === shelf.sortKey) return;
+    shelf.sortKey = btn.dataset.sort;
+    sync();
+    withTransition(() => render(shelf));
+  });
+  shelf.genreNav.addEventListener('click', e => {
+    const btn = e.target.closest('.shelf-chip-btn');
+    if (!btn || !btn.dataset.genre || btn.dataset.genre === shelf.genreKey) return;
+    shelf.genreKey = btn.dataset.genre;
+    sync();
+    withTransition(() => render(shelf));
+  });
+  new ResizeObserver(scheduleLayout).observe(shelf.grid);
+  return shelf;
+}
+
+function render(shelf) {
+  const ghost = ghostMode();
+  lastGhostMode = ghost;
+  shelf.books().forEach(book => {
+    let cell = cells.get(book.id);
+    if (!cell) { cell = buildCell(book, shelf); cells.set(book.id, cell); }
+    const match = bookMatchesGenreFilter(book, shelf.genreKey);
+    cell.hidden = !ghost && !match;
+    cell.classList.toggle('is-ghost', ghost && !match);
+    cell.tabIndex = match ? 0 : -1;
+    if (match) cell.removeAttribute('aria-hidden'); else cell.setAttribute('aria-hidden', 'true');
+    shelf.grid.appendChild(cell); // re-append = reorder
+  });
+  layoutShelf(shelf, sizing());
+}
+
+// Empty cubbies fill out the case, so the bottom shelf runs the full width.
 // The wood is one continuous sheet across the whole bookcase: each cubby's
 // shelf board and divider take their grain from where they sit in the case
 // (--bx/--by), not from their own corner, so the grain doesn't restart per cubby.
-function layout() {
+function layoutShelf(shelf, size) {
+  const { bookcase, grid, fillers } = shelf;
   let shown = 0;
-  cells.forEach(c => { if (!c.hidden) shown++; });
-  const slots = fitToScreen(shown);
+  grid.querySelectorAll('.gbook:not(.is-empty)').forEach(c => { if (!c.hidden) shown++; });
+  const slots = fitCase(shelf, shown, size);
   const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length || 1;
   const need = slots ? Math.max(0, slots - shown) : shown ? (cols - (shown % cols)) % cols : 0;
   while (fillers.length < need) {
@@ -204,13 +250,12 @@ function layout() {
     f.className = 'gbook is-empty';
     f.setAttribute('aria-hidden', 'true');
     f.innerHTML = '<span class="gb-floor"></span>';
-    decorate(f);
+    decorate(f, shelf);
     fillers.push(f);
   }
   fillers.forEach((f, i) => { if (i < need) grid.appendChild(f); else f.remove(); });
 
-  const genreNav = document.getElementById('shelf-genre-filter');
-  genreNav.classList.toggle('is-clipped', genreNav.scrollWidth > genreNav.clientWidth + 1);
+  shelf.genreNav.classList.toggle('is-clipped', shelf.genreNav.scrollWidth > shelf.genreNav.clientWidth + 1);
 
   const origin = bookcase.getBoundingClientRect();
   grid.querySelectorAll('.gbook:not([hidden])').forEach((el, i) => {
@@ -224,58 +269,90 @@ function layout() {
   });
 }
 
-// Desktop: laid out like the old 3D shelf. A fixed 9-wide case of near-square
-// cubbies (at least 6 rows, more as the year fills up), sized so the whole case
-// fits the window, books filling most of each cubby, empty cubbies left for
+// Desktop: laid out like the old 3D shelf. A case of square cubbies, as big as
+// they can be with the whole year (its label, filters, case and notes) still
+// fitting the screen under the site bar, never wider than the header (whose
+// edges it lines up under). It tries each column count and keeps the one with
+// the biggest cubbies: more books, more columns. Empty cubbies get
 // decorations. Phones and tablets keep the normal scrolling grid.
-const FIT_MIN_WIDTH = 1024;
+const FIT_MIN_WIDTH = 700;   // tablets too (style.css matches)
 const FIT_MIN_HEIGHT = 560;
-const FIT_COLS = 9;
-const FIT_MIN_ROWS = 6;
+const MAX_COLS = 9;
+const MIN_COLS = 4;
+const MIN_CUBBIES = 50;    // even an empty or quiet year shows a full case (the rest decorated)
 const MIN_BOOK_H = 80;
 const COVER_AR = 0.66;     // a typical cover, for sizing
 const FIT_PAD_X = 24;      // a cubby's side padding, both sides (matches .is-fit .gbook)
 const BOOK_FILL = 0.92;    // books stand about this much of the space above the shelf
+const GAP_TOP = 40;        // at least this much space under the nav (style.css, .shelf-year::before)
+const GAP_BOTTOM = 24;     // and under the case (.shelf-year::after)
+const SLACK = 12;          // rounding, so it never just tips into scrolling
 
-// Returns how many cubbies the case should have (fit mode), or 0 (normal grid).
-function fitToScreen(count) {
-  const fit = innerWidth >= FIT_MIN_WIDTH && innerHeight >= FIT_MIN_HEIGHT && count > 0;
-  bookcase.classList.toggle('is-fit', fit);
+// What every case shares in this window (null: not the desktop case).
+function sizing() {
+  const fit = ghostMode();
   document.body.classList.toggle('shelf-fit', fit);
-  if (!fit) {
+  // the case fills the screen under the site bar (style.css)
+  const bar = document.querySelector('.bar');
+  const barH = bar ? bar.offsetHeight : 0;
+  document.body.style.setProperty('--bar-h', barH + 'px');
+  if (!fit) return null;
+  const probe = shelves[0].bookcase;
+  probe.classList.add('is-fit');
+  const cs = getComputedStyle(probe);
+  const post = parseFloat(cs.getPropertyValue('--post')) || 0;
+  const plank = parseFloat(cs.getPropertyValue('--plank')) || 0;
+  const floor = parseFloat(cs.getPropertyValue('--fit-floor')) || 0;
+  const margins = (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+  const sideGap = Math.max(40, Math.min(96, innerWidth * 0.05)); // the case is centred; keep at least this either side
+  const logo = document.querySelector('.bar-name'), last = document.querySelector('.bar-nav a:last-child');
+  const barW = logo && last ? last.getBoundingClientRect().right - logo.getBoundingClientRect().left : Infinity;
+  const availW = Math.min(document.documentElement.clientWidth - sideGap * 2, barW) - post * 2; // minus any scrollbar gutter
+  return { post, plank, floor, margins, availW, screenH: innerHeight - barH };
+}
+
+// Sizes one year's case; returns how many cubbies it should have (desktop), or 0.
+function fitCase(shelf, count, size) {
+  const { bookcase, grid, section } = shelf;
+  bookcase.classList.toggle('is-fit', !!size);
+  if (!size) {
     grid.style.gridTemplateColumns = '';
     grid.style.gridAutoRows = '';
     bookcase.style.width = '';
     bookcase.style.removeProperty('--book-h');
+    section.style.removeProperty('--case-w');
     return 0;
   }
-  const cs = getComputedStyle(bookcase);
-  const post = parseFloat(cs.getPropertyValue('--post')) || 0;
-  const plank = parseFloat(cs.getPropertyValue('--plank')) || 0;
-  const floor = parseFloat(cs.getPropertyValue('--fit-floor')) || 0;
-  const bottomGap = parseFloat(cs.marginBottom) || 0;
-  const sideGap = Math.max(40, Math.min(96, innerWidth * 0.05)); // the case is centred; keep at least this either side
-  const top = bookcase.getBoundingClientRect().top + scrollY;
-
-  const rows = Math.max(FIT_MIN_ROWS, Math.ceil(count / FIT_COLS));
-  const availH = innerHeight - top - plank - bottomGap; // under the top board
-  const availW = document.documentElement.clientWidth - sideGap * 2 - post * 2; // minus any scrollbar gutter
-  const cellH = Math.floor(availH / rows);
-  const cellW = Math.floor(Math.min(availW / FIT_COLS, cellH * 1.1)); // near-square cubbies
-  const bookH = Math.max(MIN_BOOK_H, Math.floor(Math.min(
-    (cellH - plank - floor) * BOOK_FILL,
-    (cellW - FIT_PAD_X) / COVER_AR
-  )));
-
-  grid.style.gridTemplateColumns = 'repeat(' + FIT_COLS + ', ' + cellW + 'px)';
-  grid.style.gridAutoRows = cellH + 'px';
-  bookcase.style.width = (cellW * FIT_COLS + post * 2) + 'px';
+  // the height left for the cubbies once the year's label, filters and notes are in
+  const others = ['.shelf-toolbar', '.shelf-head']
+    .reduce((h, sel) => h + section.querySelector(sel).offsetHeight, 0);
+  const availH = size.screenH - others - size.margins - size.plank - GAP_TOP - GAP_BOTTOM - SLACK;
+  let best = null;
+  for (let cols = MIN_COLS; cols <= MAX_COLS; cols++) {
+    const rows = Math.ceil(Math.max(count, MIN_CUBBIES) / cols);
+    const cell = Math.floor(Math.min(size.availW / cols, availH / rows));
+    // bigger cubbies win; on a tie, the wider case (closer to the header's width)
+    if (!best || cell >= best.cell) best = { cols, rows, cell };
+  }
+  const { cols, rows, cell } = best;
+  const bookH = Math.max(MIN_BOOK_H, Math.floor(Math.min((cell - size.plank - size.floor) * BOOK_FILL, (cell - FIT_PAD_X) / COVER_AR)));
+  const caseW = cell * cols + size.post * 2;
+  grid.style.gridTemplateColumns = 'repeat(' + cols + ', ' + cell + 'px)';
+  grid.style.gridAutoRows = cell + 'px';
+  bookcase.style.width = caseW + 'px';
   bookcase.style.setProperty('--book-h', bookH + 'px');
-  return rows * FIT_COLS;
+  // the year, filters and notes line up with the case (style.css)
+  section.style.setProperty('--case-w', caseW + 'px');
+  return rows * cols;
+}
+
+function layout() {
+  const size = sizing();
+  shelves.forEach(s => layoutShelf(s, size));
 }
 
 addEventListener('resize', () => {
-  if (ghostMode() !== lastGhostMode) render(); // crossing the desktop/phone line switches filter style
+  if (ghostMode() !== lastGhostMode) shelves.forEach(render); // crossing the desktop/phone line switches filter style
   else scheduleLayout();
 });
 
@@ -284,7 +361,6 @@ function scheduleLayout() {
   cancelAnimationFrame(layoutFrame);
   layoutFrame = requestAnimationFrame(layout);
 }
-new ResizeObserver(scheduleLayout).observe(grid);
 
 function withTransition(update) {
   if (document.startViewTransition && !reduceMotion.matches) {
@@ -294,8 +370,9 @@ function withTransition(update) {
   }
 }
 
-function openBook(book, cell) {
+function openBook(book, cell, shelf) {
   if (openCell) return;
+  openShelf = shelf;
   openCell = cell;
   openBookId = book.id;
   cell.classList.add('is-open');
@@ -326,7 +403,8 @@ function closeModal() {
 
 function cycle(direction) {
   if (modalEl.hidden || openBookId == null) return;
-  const books = visibleBooks();
+  if (!openShelf) return;
+  const books = openShelf.visibleBooks();
   const idx = books.findIndex(b => b.id === openBookId);
   if (idx < 0 || books.length < 2) return;
   const next = books[(idx + (direction === 'prev' ? -1 : 1) + books.length) % books.length];
@@ -351,46 +429,18 @@ initModal({ onClose: closeModal, onPrev: () => cycle('prev'), onNext: () => cycl
   }, { passive: true });
 })();
 
-function syncToolbar() {
-  document.querySelectorAll('#shelf-sort .shelf-chip-btn').forEach(btn => {
-    btn.classList.toggle('is-active', btn.dataset.sort === sortKey);
-  });
-  document.querySelectorAll('#shelf-genre-filter .shelf-chip-btn').forEach(btn => {
-    btn.classList.toggle('is-active', btn.dataset.genre === genreKey);
-  });
+// ------------------------------------------------------------ start
+// the latest year with books (so on 1 January the last year stays up until the
+// new year's first book is in); this year if there are none at all
+const years = getBooks().map(b => parseReadDate(b.readDate)).filter(Boolean).map(d => d.getFullYear());
+const shelves = [years.length ? Math.max(...years) : new Date().getFullYear()].map(makeShelf);
+shelves.forEach(s => shelvesEl.appendChild(s.section));
+shelves.forEach(render);
+
+// /reading/#<isbn> (or cover name) opens that book's notes: the home page's
+// book links here for the rest of a review too long for its back cover
+const linked = decodeURIComponent(location.hash.slice(1));
+if (linked) {
+  const cell = [...document.querySelectorAll('.gbook[data-cover]')].find(c => c.dataset.cover === linked);
+  if (cell && !cell.hidden) requestAnimationFrame(() => { cell.scrollIntoView({ block: 'center' }); cell.click(); });
 }
-
-document.getElementById('shelf-sort').addEventListener('click', e => {
-  const btn = e.target.closest('.shelf-chip-btn');
-  if (!btn || !btn.dataset.sort || btn.dataset.sort === sortKey) return;
-  sortKey = btn.dataset.sort;
-  syncToolbar();
-  withTransition(render);
-});
-
-document.getElementById('shelf-genre-filter').addEventListener('click', e => {
-  const btn = e.target.closest('.shelf-chip-btn');
-  if (!btn || !btn.dataset.genre || btn.dataset.genre === genreKey) return;
-  genreKey = btn.dataset.genre;
-  syncToolbar();
-  withTransition(render);
-});
-
-setBookCounter(booksForYear(CURRENT_YEAR, 'oldest'));
-updateGenreFilterLabels();
-render();
-syncToolbar();
-
-// Deep link from the homepage shelf: /reading/#book-<id> brings that book into
-// view and opens it, once the cover has had a moment to land.
-(function openFromHash() {
-  const m = location.hash.match(/^#book-(.+)$/);
-  if (!m) return;
-  const id = decodeURIComponent(m[1]);
-  const book = booksForYear(CURRENT_YEAR, sortKey).find(b => String(b.id) === id);
-  const cell = book && cells.get(book.id);
-  if (!cell) return;
-  cell.scrollIntoView({ block: 'center' });
-  history.replaceState(null, '', location.pathname + location.search);
-  setTimeout(() => openBook(book, cell), reduceMotion.matches ? 0 : 520);
-})();

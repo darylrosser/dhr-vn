@@ -20,10 +20,10 @@ No dependencies. Node 20+.
 | Path | What |
 |------|------|
 | `content/posts/*.html` | Blog posts. HTML fragment with a JSON comment on top (`title`, `date`, `description`, optional `cover`, `excerpt`, `draft`). File name = slug. |
-| `content/pages/*.html` | Regular pages (`about`, `contact`). Same format; `nav` = which nav item to highlight; `contents` = the few words beside it in the home page's contents. |
+| `content/pages/*.html` | Regular pages (`about`, `contact`). Same format; `nav` = which nav item to highlight; |
 | `build.mjs` | Templates + build + dev server. |
 | `src/css/base.css` | Tokens (night / paper themes), footer. |
-| `src/css/reader.css` | Top bar, posts, pages, contact form, and the contents rows (home, Writing). |
+| `src/css/reader.css` | Top bar, posts, pages, contact form, and the contents rows on Writing. |
 | `src/js/peek.js` | Hovering a contents row shows what's behind it in the left margin (wide screens with a mouse). |
 | `src/js/prompt.js` | The old header command line. No longer loaded since the move away from the terminal look. |
 | `src/js/theme.js` | Light / dark override switch in the footer (default: follow the browser). |
@@ -79,8 +79,12 @@ you click to open their page in place.
 
 - The text is never themed: Lora, ~68ch, no effects on body copy. Mono is only for code;
   the CRT faces stay in the workshop, the About case file and the footer band.
-- The home page is the intro, then the site's contents (built from posts, pages and the
-  shelf's data.js at build time). Every page works with JS off.
+- The home page is the intro and its footnotes, with my latest reads swept into a low heap
+  along the foot of the page (as many as fit; newest on top; laid out the same way every
+  visit) and a broom leaning on the right. Pick the broom up and the whole page can be swept,
+  books and words; put it down and everything goes home. Clicking a book shows my review.
+  The list is `home-pile.json`, built from `public/reading/data.js` on every build;
+  everything else is `src/js/favourites.js`. With JS off it's just the text.
 - `/reading/` is a CSS bookcase (no three.js); its import map is only there for world mode.
 - Adding a book to `/reading/`: drop its cover in `public/reading/covers/<isbn>.jpg`, then run
   `npm run thumbs` to make its small shelf cover (until then the shelf uses the full one).

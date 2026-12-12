@@ -8,3 +8,7 @@
 # the old desktop-OS page, removed
 /mac            /          301
 /mac.html       /          301
+
+# the stats page, now the numbers under the shelf
+/reading/stats       /reading/#wrapped  301
+/reading/stats.html  /reading/#wrapped  301

@@ -8,7 +8,8 @@ html.in-world { scrollbar-gutter: auto; } /* full-screen 3D: no reserved scrollb
 html.in-world .crt,
 html.in-world .bar,
 html.in-world .foot,
-html.in-world .skip-link { display: none; }
+html.in-world .skip-link,
+html.in-world .pile { display: none; }  /* the home page's book pile + broom (outside <main>) */
 /* …but the page on the monitor keeps its header (a still copy, see world.js) */
 html.in-world .world-screen .bar { display: block; }
 
@@ -263,7 +264,8 @@ html.has-uplink.is-peek-clip:not(.in-world) {
   background: #050403 var(--world-peek, none) center / 100vw 100vh no-repeat fixed;
 }
 html.has-uplink:not(.in-world) { background: var(--bg); }
-html.has-uplink:not(.in-world) body {
+/* (.has-edges: the edge peek, not switched on; uplink.js) */
+html.has-edges:not(.in-world) body {
   min-height: 100vh;
   transform-origin: var(--peek-origin, 50% 50%);
   transition: transform .5s cubic-bezier(.2, .7, .2, 1);
@@ -276,7 +278,7 @@ html.is-peeking.uplink-waiting { cursor: progress; }
 
 
 @media (prefers-reduced-motion: reduce) {
-  html.has-uplink:not(.in-world) body { transition: none; }
+  html.has-edges:not(.in-world) body { transition: none; }
 }
 
 /* close ✕: window chrome on the screen, with an uplink LED */
@@ -332,3 +334,93 @@ html.is-peeking.uplink-waiting { cursor: progress; }
 
 /* the reading shelf app: top-right of its header */
 .screen-x--app { color: #000; margin-left: .75rem; }
+
+/* ---------------------------------------------------------------- the way out: Esc, Esc (uplink.js) */
+/* The exit menu: small and dark, a system prompt over the page. */
+.jackmenu {
+  width: min(19rem, calc(100vw - 2rem));
+  padding: 1.3rem 1.4rem 1.2rem;
+  border: 1px solid rgba(126, 232, 255, .25);
+  border-radius: 4px;
+  background: #0b0d12;
+  color: #e6f6ff;
+  font-family: var(--font-mono);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 24px 60px -10px rgba(0, 0, 0, .7), 0 0 40px -8px rgba(60, 200, 255, .25);
+}
+.jackmenu[open] { animation: jackmenu-in .22s steps(3) both; }
+@keyframes jackmenu-in {
+  0%   { opacity: 0; transform: scaleY(.02); filter: brightness(4); }
+  60%  { opacity: 1; transform: scaleY(1.04); }
+  100% { transform: none; filter: none; }
+}
+.jackmenu::backdrop { background: rgba(5, 6, 10, .45); }
+.jackmenu-title { margin: 0 0 1rem; font-size: .95rem; letter-spacing: .18em; text-transform: uppercase; }
+.jackmenu-title::before { content: '> '; color: #7ee8ff; }
+.jackmenu-actions { display: flex; gap: .6rem; }
+.jackmenu button {
+  flex: 1;
+  padding: .55rem .8rem;
+  border: 1px solid rgba(126, 232, 255, .3);
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: .82rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.jackmenu .jackmenu-go { background: #7ee8ff; border-color: #7ee8ff; color: #06131a; }
+.jackmenu button:hover, .jackmenu button:focus-visible { filter: brightness(1.2); background-color: rgba(126, 232, 255, .12); }
+.jackmenu .jackmenu-go:hover, .jackmenu .jackmenu-go:focus-visible { background: #b4f3ff; }
+
+/* Unplugging before the room's in: the page breaks up (tears, colour split,
+   jumps) while the readout counts, then the jack-out proper takes over. */
+.jack-status {
+  position: fixed;
+  left: 50%;
+  bottom: 1.4rem;
+  z-index: 1000;
+  margin: 0;
+  translate: -50% 0;
+  padding: .35rem .7rem;
+  border-radius: 3px;
+  background: #0b0d12;
+  color: #7ee8ff;
+  font: .78rem var(--font-mono);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+html.uplink-waiting .jack-status, html.uplink-lost .jack-status { opacity: 1; }
+html.uplink-lost .jack-status { color: #ff6a6a; }
+html.uplink-waiting { cursor: progress; }
+html.uplink-waiting body > :not(.jack-status):not(dialog) { animation: jack-glitch 1.3s steps(1) infinite; }
+html.uplink-waiting body > :not(.jack-status):not(dialog):nth-child(2n) { animation-duration: 1.7s; animation-delay: -.4s; }
+@keyframes jack-glitch {
+  0%, 9%, 31%, 52%, 71%, 100% { transform: none; filter: none; clip-path: none; }
+  6%  { transform: translateX(-7px) skewX(4deg); filter: drop-shadow(4px 0 0 rgba(255, 30, 60, .8)) drop-shadow(-4px 0 0 rgba(0, 220, 255, .8)); }
+  28% { transform: translate(6px, 2px); clip-path: inset(22% 0 51% 0); filter: brightness(1.8) saturate(0); }
+  48% { transform: translateX(-3px); filter: drop-shadow(-3px 0 0 rgba(255, 30, 60, .75)) drop-shadow(3px 0 0 rgba(0, 220, 255, .75)) contrast(1.4); }
+  67% { transform: translateY(-4px) scaleY(1.02); clip-path: inset(0 0 63% 0); }
+  92% { transform: translateX(9px) skewX(-6deg); filter: invert(.85) hue-rotate(160deg); }
+}
+/* and a band of static rolling down the screen */
+html.uplink-waiting body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  background:
+    linear-gradient(transparent 0 46%, rgba(126, 232, 255, .16) 48%, rgba(255, 255, 255, .28) 50%, transparent 53%) 0 0 / 100% 240% no-repeat,
+    repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, .12) 2px 3px);
+  animation: jack-roll .9s linear infinite;
+  mix-blend-mode: difference;
+}
+@keyframes jack-roll { from { background-position: 0 100%, 0 0; } to { background-position: 0 -40%, 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html.uplink-waiting body > :not(.jack-status):not(dialog), html.uplink-waiting body::after, .jackmenu[open] { animation: none; }
+}

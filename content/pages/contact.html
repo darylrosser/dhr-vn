@@ -2,50 +2,226 @@
 {
   "title": "How To Get In Touch",
   "nav": "contact",
-  "contents": "for fellow nerds",
+  "class": "about contact",
+  "hideTitle": true,
   "description": "How to reach Daryl, and who should."
 }
 -->
+<!--
+  Laid out like About (the "about" class: intro size, margin notes, sits 40%
+  down the page; src/css/reader.css). Notes work the same: <span class="note">
+  at the end of a paragraph, "is-left" for the other margin.
+  A desk: the postcard you write on is at the bottom of a little pile (the
+  picture card, a book, a mug), to be dug out; everything can be dragged, and
+  the mug leaves coffee rings. Phones get a plain layout. "Fair warning" is a post-it stuck over the address side; drag it
+  away and it sticks to whatever it's dropped on (contact.js). Without JS it
+  sits above.
+  The form is a postcard (reader.css, "Contact: the postcard"): the message on
+  the left, the address lines and a stamp on the right, sent with the postmark.
+  It's still a Netlify form; contact.js sends it without leaving the page.
+-->
 
+<p>I'm always up for nerdy conversations with people who think way too hard about things that absolutely do not matter. And possibly sometimes things that do.</p>
 
-<div class="contact-content">
-    <div class="contact-intro">
-        <p>I'm always up for nerdy conversations with people who think way too hard about things that absolutely do not matter. And possibly sometimes things that do.</p>
-        <p><em>Fair warning: I'm not interested in "opportunities" that involve me giving you money, access to my customer list, or promoting your thing.</em></p>
-        <p>But if you're a fellow nerd, you've got a genuine question, or you just want to argue about which Cixin Liu novel is best <em>(it's The Dark Forest, obviously)</em>, my inbox is open.</p>
-        <p>If that sounds like you, use the form below.</p>
-    </div>
+<p>But if you're a fellow nerd, you've got a genuine question, or you just want to argue about which Cixin Liu novel is best, my inbox is open.<span class="note">It's The Dark Forest, obviously.</span></p>
 
-    <form class="contact-form" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-        <input type="hidden" name="form-name" value="contact" />
+<p>If that sounds like you, use the form below.</p>
 
-        <p class="hidden">
-            <label>Don't fill this out if you're human: <input name="bot-field" /></label>
-        </p>
+<div class="postcard-stack">
+<div class="desk-book" aria-hidden="true"><img src="/assets/images/contact/dark-forest.webp" alt="" width="1280" height="1932"></div>
+<div class="desk-mug" aria-hidden="true">
+  <svg viewBox="0 0 124 100">
+    <defs>
+      <!-- milky: a flat white, not black -->
+      <radialGradient id="mug-coffee" cx=".42" cy=".4" r=".7"><stop offset="0" stop-color="#d2ab84"/><stop offset=".7" stop-color="#b98c62"/><stop offset="1" stop-color="#a27650"/></radialGradient>
+      <!-- the inside of the mug, shadowed down towards the bottom -->
+      <!-- the inside wall: lit along the top, darker down towards the bottom -->
+      <linearGradient id="mug-inside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece4d6"/><stop offset=".6" stop-color="#d8ccb7"/><stop offset="1" stop-color="#c7b9a1"/></linearGradient>
+      <!-- the outside of the mug: lit in the middle, darker round the sides -->
+      <linearGradient id="mug-side" x1="0" y1="0" x2="0" y2="1"><stop offset=".8" stop-color="#f4efe5"/><stop offset="1" stop-color="#e2d9c9"/></linearGradient>
+      <!-- the handle's rounded, lit from above: lighter along the top, darker under -->
+      <linearGradient id="mug-handle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1ebdf"/><stop offset=".55" stop-color="#e9e2d5"/><stop offset="1" stop-color="#d9cfbe"/></linearGradient>
+      <!-- the glazed rim: a soft sheen, brighter towards the light -->
+      <radialGradient id="mug-rim" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#f6f1e7"/><stop offset=".7" stop-color="#ece5d7"/><stop offset="1" stop-color="#ddd3c2"/></radialGradient>
+      <filter id="mug-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".6"/></filter>
+      <clipPath id="mug-in"><circle cx="74" cy="50" r="37"/></clipPath>
+      <filter id="mug-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter>
+    </defs>
+    <!-- the handle on the left, away from the papers; the cup is x 30-118 -->
+    <path d="M38 36H22a12 12 0 0 0-12 12v4a12 12 0 0 0 12 12h16" fill="none" stroke="url(#mug-handle)" stroke-width="10" stroke-linecap="round"/>
+    <!-- the glaze catching the light along the handle's top and outer curve -->
+    <path d="M7.9 42.9A15 15 0 0 1 16.9 33.9Q19 33 23 33H34" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.8" stroke-linecap="round" filter="url(#mug-glow)"/>
+    <!-- seen from a little in front: under the rim, a sliver of the mug's
+         outside, shaded as it turns away -->
+    <circle cx="74" cy="53.5" r="43.8" fill="url(#mug-side)"/>
+    <circle cx="74" cy="50" r="44" fill="url(#mug-rim)"/>
+    <!-- glazed: the rim catches the light on its upper left curve (a soft
+         band and a sharp glint), and faintly on the far side -->
+    <path d="M34.5 35.6A42 42 0 0 1 81.3 8.6" fill="none" stroke="#fff" stroke-opacity=".95" stroke-width="3" stroke-linecap="round" filter="url(#mug-glow)"/>
+    <path d="M44.3 20.3A42 42 0 0 1 59.6 10.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M113.5 64.4A42 42 0 0 1 88.4 89.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round" filter="url(#mug-glow)"/>
+    <!-- the lip: a faint line just inside the rim, where it rounds over -->
+    <circle cx="74" cy="50" r="40.5" fill="none" stroke="#e6ddcd" stroke-width="1"/>
+    <!-- inside the mug: the wall, then the coffee, which drops (moves down a
+         little, showing more wall at the top) with each sip, in contact.js -->
+    <g clip-path="url(#mug-in)">
+      <circle cx="74" cy="50" r="37" fill="url(#mug-inside)"/>
+      <ellipse class="mug-dregs" cx="74" cy="72" rx="13" ry="6" fill="#b08660" filter="url(#mug-soft)"/>
+      <g class="mug-tide" fill="none" stroke="#a87c55" stroke-width="1"></g>
+      <g class="mug-coffee">
+        <circle cx="74" cy="50" r="37" fill="url(#mug-coffee)"/>
+        <ellipse cx="62" cy="38" rx="12" ry="6" fill="#f3e3cc" opacity=".35" transform="rotate(-30 62 38)"/>
+      </g>
+      <!-- the rim's shadow on the coffee, deeper the lower it is -->
+      <path class="mug-shade" fill="#3b2614" opacity="0" filter="url(#mug-soft)" fill-rule="evenodd" d=""/>
+    </g>
+  </svg>
+</div>
+<div class="desk-watch" aria-hidden="true">
+  <!-- A hunter-case pocket watch, open: the case on the right, its lid hinged
+       at 9 o'clock lying open on the left. Real time, set by contact.js; the
+       small seconds tick five times a second, like an 18,000-beat movement.
+       Click it to shut the lid. Units are px: 50mm across, to the desk's scale. -->
+  <svg class="watch-body" viewBox="0 0 420 260">
+    <defs>
+      <radialGradient id="watch-gold" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fbeab4"/><stop offset=".45" stop-color="#e0bc62"/><stop offset=".8" stop-color="#b98d36"/><stop offset="1" stop-color="#94692a"/></radialGradient>
+      <linearGradient id="watch-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d5a22"/><stop offset=".45" stop-color="#b48a3c"/><stop offset="1" stop-color="#6f4f1c"/></linearGradient>
+      <radialGradient id="watch-dial" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#fbf8ef"/><stop offset="1" stop-color="#ece4d0"/></radialGradient>
+      <linearGradient id="watch-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <!-- the bezel's shadow round the edge of the dial, under the glass -->
+      <radialGradient id="watch-rim-shade" cx=".5" cy=".5" r=".5"><stop offset=".84" stop-color="#3a2a10" stop-opacity="0"/><stop offset="1" stop-color="#3a2a10" stop-opacity=".3"/></radialGradient>
+      <!-- the hands stand a little off the dial; the shadow's on the
+           group round them, so it falls the same way as they turn -->
+      <filter id="watch-lift" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="1.2" dy="2" stdDeviation=".9" flood-color="#000" flood-opacity=".3"/></filter>
+      <filter id="watch-blur"><feGaussianBlur stdDeviation="1.2"/></filter>
+    </defs>
+    <!-- the chain, trailing off from the bow, and its T-bar -->
+    <g class="watch-chain" fill="none" stroke-linecap="round">
+      <path d="M305-8C328-30 425-18 448 44S474 154 432 210 384 262 414 286" stroke="#7d5c22" stroke-width="6" stroke-dasharray="8 2.6" stroke-dashoffset="-2"/>
+      <path d="M305-8C328-30 425-18 448 44S474 154 432 210 384 262 414 286" stroke="#ecd086" stroke-width="2.6" stroke-dasharray="8 2.6" stroke-dashoffset="-2"/>
+    </g>
+    <rect x="398" y="283" width="34" height="6" rx="3" fill="url(#watch-gold)" stroke="#8a6526" stroke-width=".8" transform="rotate(24 415 286)"/>
+    <!-- the hinge, the bow and crown at 12 -->
+    <rect x="196" y="136" width="14" height="28" rx="4" fill="url(#watch-gold)" stroke="#8a6526" stroke-width=".8"/>
+    <ellipse cx="305" cy="24" rx="19" ry="15" fill="none" stroke="#a87e31" stroke-width="6.5"/>
+    <ellipse cx="305" cy="24" rx="19" ry="15" fill="none" stroke="#efd48d" stroke-width="2.6"/>
+    <!-- the swivel clasp, hooked through the top of the bow: the bow passes
+         in front of it on the left and behind it on the right -->
+    <ellipse cx="305" cy="4" rx="5.5" ry="10" fill="none" stroke="#a87e31" stroke-width="4.5"/>
+    <ellipse cx="305" cy="4" rx="5.5" ry="10" fill="none" stroke="#efd48d" stroke-width="1.6"/>
+    <circle cx="305" cy="-8" r="3.2" fill="url(#watch-gold)" stroke="#8a6526" stroke-width=".7"/>
+    <path d="M295 11.3A19 15 0 0 1 303.5 9.1" fill="none" stroke="#a87e31" stroke-width="6.5"/>
+    <path d="M295 11.3A19 15 0 0 1 303.5 9.1" fill="none" stroke="#efd48d" stroke-width="2.6"/>
+    <rect x="293" y="34" width="24" height="18" rx="3" fill="url(#watch-gold)" stroke="#8a6526" stroke-width=".8"/>
+    <path d="M297 36v14M301 36v14M305 36v14M309 36v14M313 36v14" stroke="#8a6526" stroke-width=".9" opacity=".6"/>
+    <!-- the case and bezel; below it, a sliver of the case's side (it's half
+         an inch thick: 3% of that, like everything else on the desk) -->
+    <circle cx="305" cy="152.5" r="101" fill="url(#watch-side)" stroke="#6f4f1c" stroke-width=".8"/>
+    <circle cx="305" cy="150" r="101" fill="url(#watch-gold)" stroke="#8a6526" stroke-width="1"/>
+    <circle cx="305" cy="150" r="90" fill="none" stroke="#9c7330" stroke-width="1.2"/>
+    <!-- the dial -->
+    <circle cx="305" cy="150" r="87" fill="url(#watch-dial)"/>
+    <g stroke="#2a2520" stroke-width=".8"><line x1="305.0" y1="75.0" x2="305.0" y2="67.0" stroke-width="1.6"/><line x1="313.3" y1="71.4" x2="313.7" y2="67.5"/><line x1="321.4" y1="72.7" x2="322.3" y2="68.8"/><line x1="329.4" y1="74.9" x2="330.6" y2="71.1"/><line x1="337.1" y1="77.8" x2="338.8" y2="74.2"/><line x1="342.5" y1="85.0" x2="346.5" y2="78.1" stroke-width="1.6"/><line x1="351.4" y1="86.1" x2="353.8" y2="82.9"/><line x1="357.9" y1="91.3" x2="360.5" y2="88.3"/><line x1="363.7" y1="97.1" x2="366.7" y2="94.5"/><line x1="368.9" y1="103.6" x2="372.1" y2="101.2"/><line x1="370.0" y1="112.5" x2="376.9" y2="108.5" stroke-width="1.6"/><line x1="377.2" y1="117.9" x2="380.8" y2="116.2"/><line x1="380.1" y1="125.6" x2="383.9" y2="124.4"/><line x1="382.3" y1="133.6" x2="386.2" y2="132.7"/><line x1="383.6" y1="141.7" x2="387.5" y2="141.3"/><line x1="380.0" y1="150.0" x2="388.0" y2="150.0" stroke-width="1.6"/><line x1="383.6" y1="158.3" x2="387.5" y2="158.7"/><line x1="382.3" y1="166.4" x2="386.2" y2="167.3"/><line x1="380.1" y1="174.4" x2="383.9" y2="175.6"/><line x1="377.2" y1="182.1" x2="380.8" y2="183.8"/><line x1="370.0" y1="187.5" x2="376.9" y2="191.5" stroke-width="1.6"/><line x1="368.9" y1="196.4" x2="372.1" y2="198.8"/><line x1="363.7" y1="202.9" x2="366.7" y2="205.5"/><line x1="357.9" y1="208.7" x2="360.5" y2="211.7"/><line x1="351.4" y1="213.9" x2="353.8" y2="217.1"/><line x1="342.5" y1="215.0" x2="346.5" y2="221.9" stroke-width="1.6"/><line x1="337.1" y1="222.2" x2="338.8" y2="225.8"/><line x1="329.4" y1="225.1" x2="330.6" y2="228.9"/><line x1="321.4" y1="227.3" x2="322.3" y2="231.2"/><line x1="313.3" y1="228.6" x2="313.7" y2="232.5"/><line x1="305.0" y1="225.0" x2="305.0" y2="233.0" stroke-width="1.6"/><line x1="296.7" y1="228.6" x2="296.3" y2="232.5"/><line x1="288.6" y1="227.3" x2="287.7" y2="231.2"/><line x1="280.6" y1="225.1" x2="279.4" y2="228.9"/><line x1="272.9" y1="222.2" x2="271.2" y2="225.8"/><line x1="267.5" y1="215.0" x2="263.5" y2="221.9" stroke-width="1.6"/><line x1="258.6" y1="213.9" x2="256.2" y2="217.1"/><line x1="252.1" y1="208.7" x2="249.5" y2="211.7"/><line x1="246.3" y1="202.9" x2="243.3" y2="205.5"/><line x1="241.1" y1="196.4" x2="237.9" y2="198.8"/><line x1="240.0" y1="187.5" x2="233.1" y2="191.5" stroke-width="1.6"/><line x1="232.8" y1="182.1" x2="229.2" y2="183.8"/><line x1="229.9" y1="174.4" x2="226.1" y2="175.6"/><line x1="227.7" y1="166.4" x2="223.8" y2="167.3"/><line x1="226.4" y1="158.3" x2="222.5" y2="158.7"/><line x1="230.0" y1="150.0" x2="222.0" y2="150.0" stroke-width="1.6"/><line x1="226.4" y1="141.7" x2="222.5" y2="141.3"/><line x1="227.7" y1="133.6" x2="223.8" y2="132.7"/><line x1="229.9" y1="125.6" x2="226.1" y2="124.4"/><line x1="232.8" y1="117.9" x2="229.2" y2="116.2"/><line x1="240.0" y1="112.5" x2="233.1" y2="108.5" stroke-width="1.6"/><line x1="241.1" y1="103.6" x2="237.9" y2="101.2"/><line x1="246.3" y1="97.1" x2="243.3" y2="94.5"/><line x1="252.1" y1="91.3" x2="249.5" y2="88.3"/><line x1="258.6" y1="86.1" x2="256.2" y2="82.9"/><line x1="267.5" y1="85.0" x2="263.5" y2="78.1" stroke-width="1.6"/><line x1="272.9" y1="77.8" x2="271.2" y2="74.2"/><line x1="280.6" y1="74.9" x2="279.4" y2="71.1"/><line x1="288.6" y1="72.7" x2="287.7" y2="68.8"/><line x1="296.7" y1="71.4" x2="296.3" y2="67.5"/></g>
+    <g class="watch-numerals" fill="#2a2520" text-anchor="middle"><text x="305.0" y="92.0" transform="rotate(0 305.0 87.0)">XII</text><text x="336.5" y="100.4" transform="rotate(30 336.5 95.4)">I</text><text x="359.6" y="123.5" transform="rotate(60 359.6 118.5)">II</text><text x="368.0" y="155.0" transform="rotate(90 368.0 150.0)">III</text><text x="359.6" y="186.5" transform="rotate(120 359.6 181.5)">IIII</text><text x="336.5" y="209.6" transform="rotate(150 336.5 204.6)">V</text><text x="273.5" y="209.6" transform="rotate(210 273.5 204.6)">VII</text><text x="250.4" y="186.5" transform="rotate(240 250.4 181.5)">VIII</text><text x="242.0" y="155.0" transform="rotate(270 242.0 150.0)">IX</text><text x="250.4" y="123.5" transform="rotate(300 250.4 118.5)">X</text><text x="273.5" y="100.4" transform="rotate(330 273.5 95.4)">XI</text></g>
+    <circle cx="305" cy="190" r="17" fill="#f3eddd" stroke="#2a2520" stroke-width=".7"/>
+    <g stroke="#2a2520" stroke-width=".6"><line x1="305.0" y1="177.0" x2="305.0" y2="173.0"/><line x1="306.5" y1="175.3" x2="306.8" y2="173.1"/><line x1="308.1" y1="175.5" x2="308.5" y2="173.4"/><line x1="309.6" y1="175.9" x2="310.3" y2="173.8"/><line x1="311.0" y1="176.5" x2="311.9" y2="174.5"/><line x1="312.4" y1="177.2" x2="313.5" y2="175.3"/><line x1="313.7" y1="178.0" x2="315.0" y2="176.2"/><line x1="314.9" y1="179.0" x2="316.4" y2="177.4"/><line x1="316.0" y1="180.1" x2="317.6" y2="178.6"/><line x1="317.0" y1="181.3" x2="318.8" y2="180.0"/><line x1="317.8" y1="182.6" x2="319.7" y2="181.5"/><line x1="318.5" y1="184.0" x2="320.5" y2="183.1"/><line x1="319.1" y1="185.4" x2="321.2" y2="184.7"/><line x1="319.5" y1="186.9" x2="321.6" y2="186.5"/><line x1="319.7" y1="188.5" x2="321.9" y2="188.2"/><line x1="318.0" y1="190.0" x2="322.0" y2="190.0"/><line x1="319.7" y1="191.5" x2="321.9" y2="191.8"/><line x1="319.5" y1="193.1" x2="321.6" y2="193.5"/><line x1="319.1" y1="194.6" x2="321.2" y2="195.3"/><line x1="318.5" y1="196.0" x2="320.5" y2="196.9"/><line x1="317.8" y1="197.4" x2="319.7" y2="198.5"/><line x1="317.0" y1="198.7" x2="318.8" y2="200.0"/><line x1="316.0" y1="199.9" x2="317.6" y2="201.4"/><line x1="314.9" y1="201.0" x2="316.4" y2="202.6"/><line x1="313.7" y1="202.0" x2="315.0" y2="203.8"/><line x1="312.4" y1="202.8" x2="313.5" y2="204.7"/><line x1="311.0" y1="203.5" x2="311.9" y2="205.5"/><line x1="309.6" y1="204.1" x2="310.3" y2="206.2"/><line x1="308.1" y1="204.5" x2="308.5" y2="206.6"/><line x1="306.5" y1="204.7" x2="306.8" y2="206.9"/><line x1="305.0" y1="203.0" x2="305.0" y2="207.0"/><line x1="303.5" y1="204.7" x2="303.2" y2="206.9"/><line x1="301.9" y1="204.5" x2="301.5" y2="206.6"/><line x1="300.4" y1="204.1" x2="299.7" y2="206.2"/><line x1="299.0" y1="203.5" x2="298.1" y2="205.5"/><line x1="297.6" y1="202.8" x2="296.5" y2="204.7"/><line x1="296.3" y1="202.0" x2="295.0" y2="203.8"/><line x1="295.1" y1="201.0" x2="293.6" y2="202.6"/><line x1="294.0" y1="199.9" x2="292.4" y2="201.4"/><line x1="293.0" y1="198.7" x2="291.2" y2="200.0"/><line x1="292.2" y1="197.4" x2="290.3" y2="198.5"/><line x1="291.5" y1="196.0" x2="289.5" y2="196.9"/><line x1="290.9" y1="194.6" x2="288.8" y2="195.3"/><line x1="290.5" y1="193.1" x2="288.4" y2="193.5"/><line x1="290.3" y1="191.5" x2="288.1" y2="191.8"/><line x1="292.0" y1="190.0" x2="288.0" y2="190.0"/><line x1="290.3" y1="188.5" x2="288.1" y2="188.2"/><line x1="290.5" y1="186.9" x2="288.4" y2="186.5"/><line x1="290.9" y1="185.4" x2="288.8" y2="184.7"/><line x1="291.5" y1="184.0" x2="289.5" y2="183.1"/><line x1="292.2" y1="182.6" x2="290.3" y2="181.5"/><line x1="293.0" y1="181.3" x2="291.2" y2="180.0"/><line x1="294.0" y1="180.1" x2="292.4" y2="178.6"/><line x1="295.1" y1="179.0" x2="293.6" y2="177.4"/><line x1="296.3" y1="178.0" x2="295.0" y2="176.2"/><line x1="297.6" y1="177.2" x2="296.5" y2="175.3"/><line x1="299.0" y1="176.5" x2="298.1" y2="174.5"/><line x1="300.4" y1="175.9" x2="299.7" y2="173.8"/><line x1="301.9" y1="175.5" x2="301.5" y2="173.4"/><line x1="303.5" y1="175.3" x2="303.2" y2="173.1"/></g>
+    <!-- blued steel hands -->
+    <g filter="url(#watch-lift)">
+    <g class="watch-sec"><path d="M305 194V175" stroke="#1d3460" stroke-width="1.1" stroke-linecap="round"/><circle cx="305" cy="190" r="1.8" fill="#1d3460"/></g>
+    <g class="watch-hour" fill="#1d3460"><path d="M302.8 150L303.6 120A7 7 0 1 1 306.4 120L307.2 150Z"/><circle cx="305" cy="114" r="4.2" fill="#f6f1e4"/><path d="M305 109L303 104L305 100L307 104Z"/></g>
+    <g class="watch-min" fill="#1d3460"><path d="M303.2 150L303.9 98A6 6 0 1 1 306.1 98L306.8 150Z"/><circle cx="305" cy="93" r="3.4" fill="#f6f1e4"/><path d="M305 89L303.5 82L305 74L306.5 82Z"/></g>
+    <circle cx="305" cy="150" r="4" fill="#1d3460"/><circle cx="305" cy="150" r="1.4" fill="#c9a24e"/>
+    </g>
+    <!-- the crystal: domed glass over it all, catching the light along its
+         upper left curve, and faintly at the lower right -->
+    <circle cx="305" cy="150" r="87" fill="url(#watch-rim-shade)"/>
+    <circle cx="305" cy="150" r="87" fill="url(#watch-glass)"/>
+    <path d="M231 164A75 75 0 0 1 291 76" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="6" stroke-linecap="round" filter="url(#watch-blur)"/>
+    <path d="M245 114A70 70 0 0 1 267 92" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M375 180A76 76 0 0 1 337 219" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round" filter="url(#watch-blur)"/>
+    <circle cx="305" cy="150" r="86.5" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".8"/>
+  </svg>
+  <!-- the lid: open, its polished inside up; shut, folded over the face, its
+       engine-turned outside up -->
+  <div class="watch-lid">
+    <svg class="lid-in" viewBox="0 0 196 196">
+      <defs>
+        <!-- the lip round the edge, a polished band -->
+        <radialGradient id="lid-lip" cx=".45" cy=".42" r=".6"><stop offset=".84" stop-color="#f0d68e"/><stop offset=".93" stop-color="#d1aa55"/><stop offset="1" stop-color="#9a7230"/></radialGradient>
+        <!-- the wall inside it: in shade on the upper left (it faces away from
+             the light), catching it on the lower right -->
+        <linearGradient id="lid-wall" x1="0" y1="0" x2="1" y2="1"><stop offset=".15" stop-color="#6f4f1c"/><stop offset=".55" stop-color="#b58a3a"/><stop offset=".9" stop-color="#f6e2a2"/></linearGradient>
+        <!-- the floor: flat, a softer satin gold -->
+        <radialGradient id="lid-floor" cx=".55" cy=".55" r=".6"><stop offset="0" stop-color="#e9cd84"/><stop offset="1" stop-color="#c9a253"/></radialGradient>
+        <clipPath id="lid-floor-clip"><circle cx="98" cy="98" r="80"/></clipPath>
+        <filter id="lid-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+      </defs>
+      <circle cx="98" cy="99.3" r="97" fill="#7d5a22"/>
+      <circle cx="98" cy="98" r="97" fill="url(#lid-lip)" stroke="#8a6526" stroke-width="1"/>
+      <circle cx="98" cy="98" r="87" fill="url(#lid-wall)"/>
+      <circle cx="98" cy="98" r="80" fill="url(#lid-floor)"/>
+      <g clip-path="url(#lid-floor-clip)">
+        <!-- turned rings, like the inside of a real case -->
+        <g fill="none" stroke="#a37a30" stroke-width=".6" opacity=".25"><circle cx="98" cy="98" r="10"/><circle cx="98" cy="98" r="16"/><circle cx="98" cy="98" r="22"/><circle cx="98" cy="98" r="28"/><circle cx="98" cy="98" r="34"/><circle cx="98" cy="98" r="40"/><circle cx="98" cy="98" r="46"/><circle cx="98" cy="98" r="52"/><circle cx="98" cy="98" r="58"/><circle cx="98" cy="98" r="64"/><circle cx="98" cy="98" r="70"/><circle cx="98" cy="98" r="76"/></g>
+        <!-- the rim's shadow across the upper left of the floor -->
+        <path d="M18 98a80 80 0 1 1 160 0a80 80 0 1 1-160 0ZM24 106a80 80 0 1 0 160 0a80 80 0 1 0-160 0Z" fill="#3b2a0e" opacity=".4" fill-rule="evenodd" filter="url(#lid-soft)"/>
+        <ellipse cx="122" cy="124" rx="26" ry="10" fill="#fff" opacity=".12" transform="rotate(-45 122 124)"/>
+      </g>
+      <circle cx="98" cy="98" r="80" fill="none" stroke="#7d5a22" stroke-width=".8" opacity=".6"/>
+    </svg>
+    <svg class="lid-out" viewBox="0 0 196 196">
+      <circle cx="98" cy="99.3" r="97" fill="#7d5a22"/>
+      <circle cx="98" cy="98" r="97" fill="url(#watch-gold)" stroke="#8a6526" stroke-width="1"/>
+      <g stroke="#8a6526" stroke-width=".7" opacity=".45"><line x1="98" y1="98" x2="98.0" y2="8.0"/><line x1="98" y1="98" x2="105.8" y2="8.3"/><line x1="98" y1="98" x2="113.6" y2="9.4"/><line x1="98" y1="98" x2="121.3" y2="11.1"/><line x1="98" y1="98" x2="128.8" y2="13.4"/><line x1="98" y1="98" x2="136.0" y2="16.4"/><line x1="98" y1="98" x2="143.0" y2="20.1"/><line x1="98" y1="98" x2="149.6" y2="24.3"/><line x1="98" y1="98" x2="155.9" y2="29.1"/><line x1="98" y1="98" x2="161.6" y2="34.4"/><line x1="98" y1="98" x2="166.9" y2="40.1"/><line x1="98" y1="98" x2="171.7" y2="46.4"/><line x1="98" y1="98" x2="175.9" y2="53.0"/><line x1="98" y1="98" x2="179.6" y2="60.0"/><line x1="98" y1="98" x2="182.6" y2="67.2"/><line x1="98" y1="98" x2="184.9" y2="74.7"/><line x1="98" y1="98" x2="186.6" y2="82.4"/><line x1="98" y1="98" x2="187.7" y2="90.2"/><line x1="98" y1="98" x2="188.0" y2="98.0"/><line x1="98" y1="98" x2="187.7" y2="105.8"/><line x1="98" y1="98" x2="186.6" y2="113.6"/><line x1="98" y1="98" x2="184.9" y2="121.3"/><line x1="98" y1="98" x2="182.6" y2="128.8"/><line x1="98" y1="98" x2="179.6" y2="136.0"/><line x1="98" y1="98" x2="175.9" y2="143.0"/><line x1="98" y1="98" x2="171.7" y2="149.6"/><line x1="98" y1="98" x2="166.9" y2="155.9"/><line x1="98" y1="98" x2="161.6" y2="161.6"/><line x1="98" y1="98" x2="155.9" y2="166.9"/><line x1="98" y1="98" x2="149.6" y2="171.7"/><line x1="98" y1="98" x2="143.0" y2="175.9"/><line x1="98" y1="98" x2="136.0" y2="179.6"/><line x1="98" y1="98" x2="128.8" y2="182.6"/><line x1="98" y1="98" x2="121.3" y2="184.9"/><line x1="98" y1="98" x2="113.6" y2="186.6"/><line x1="98" y1="98" x2="105.8" y2="187.7"/><line x1="98" y1="98" x2="98.0" y2="188.0"/><line x1="98" y1="98" x2="90.2" y2="187.7"/><line x1="98" y1="98" x2="82.4" y2="186.6"/><line x1="98" y1="98" x2="74.7" y2="184.9"/><line x1="98" y1="98" x2="67.2" y2="182.6"/><line x1="98" y1="98" x2="60.0" y2="179.6"/><line x1="98" y1="98" x2="53.0" y2="175.9"/><line x1="98" y1="98" x2="46.4" y2="171.7"/><line x1="98" y1="98" x2="40.1" y2="166.9"/><line x1="98" y1="98" x2="34.4" y2="161.6"/><line x1="98" y1="98" x2="29.1" y2="155.9"/><line x1="98" y1="98" x2="24.3" y2="149.6"/><line x1="98" y1="98" x2="20.1" y2="143.0"/><line x1="98" y1="98" x2="16.4" y2="136.0"/><line x1="98" y1="98" x2="13.4" y2="128.8"/><line x1="98" y1="98" x2="11.1" y2="121.3"/><line x1="98" y1="98" x2="9.4" y2="113.6"/><line x1="98" y1="98" x2="8.3" y2="105.8"/><line x1="98" y1="98" x2="8.0" y2="98.0"/><line x1="98" y1="98" x2="8.3" y2="90.2"/><line x1="98" y1="98" x2="9.4" y2="82.4"/><line x1="98" y1="98" x2="11.1" y2="74.7"/><line x1="98" y1="98" x2="13.4" y2="67.2"/><line x1="98" y1="98" x2="16.4" y2="60.0"/><line x1="98" y1="98" x2="20.1" y2="53.0"/><line x1="98" y1="98" x2="24.3" y2="46.4"/><line x1="98" y1="98" x2="29.1" y2="40.1"/><line x1="98" y1="98" x2="34.4" y2="34.4"/><line x1="98" y1="98" x2="40.1" y2="29.1"/><line x1="98" y1="98" x2="46.4" y2="24.3"/><line x1="98" y1="98" x2="53.0" y2="20.1"/><line x1="98" y1="98" x2="60.0" y2="16.4"/><line x1="98" y1="98" x2="67.2" y2="13.4"/><line x1="98" y1="98" x2="74.7" y2="11.1"/><line x1="98" y1="98" x2="82.4" y2="9.4"/><line x1="98" y1="98" x2="90.2" y2="8.3"/></g>
+      <circle cx="98" cy="98" r="90" fill="none" stroke="#9c7330" stroke-width="1.5"/>
+      <circle cx="98" cy="98" r="22" fill="url(#watch-gold)" stroke="#9c7330" stroke-width="1"/>
+    </svg>
+  </div>
+</div>
+<div class="postcard postcard-front">
+  <svg class="postcard-scene" viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="pc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2cfa4"/><stop offset=".7" stop-color="#f8e6c8"/></linearGradient>
+      <linearGradient id="pc-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8db2b3"/><stop offset="1" stop-color="#5b858c"/></linearGradient>
+    </defs>
+    <rect width="600" height="380" fill="url(#pc-sky)"/>
+    <circle cx="190" cy="206" r="44" fill="#f2ad68" opacity=".85"/>
+    <path fill="#b9c5bc" d="M0 264V216c14-12 22-46 40-44 16 2 18 42 32 50 14-16 20-72 44-74 22 2 24 74 44 88 18-6 24-40 44-38 18 2 22 42 40 48 18-22 26-64 48-62 20 4 20 52 36 60 22-14 28-84 56-86 26 2 26 78 46 88 16-10 22-40 40-38 18 4 20 32 34 38 16-26 26-70 52-68 24 4 30 50 44 58v28z"/>
+    <path fill="#8fa49b" d="M-10 274c10-52 28-122 62-126 36-2 44 68 56 126zM436 274c12-72 30-152 72-156 44-2 54 80 66 156zM522 274c14-42 28-72 52-70 24 2 32 38 40 70z"/>
+    <rect y="262" width="600" height="118" fill="url(#pc-sea)"/>
+    <path stroke="#f2ad68" stroke-width="3" stroke-linecap="round" opacity=".7" d="M166 276h48M174 288h32M180 300h20"/>
+    <path stroke="#d6e5e1" stroke-width="2" stroke-linecap="round" opacity=".6" d="M40 292h60M300 286h90M420 312h70M90 332h50M250 344h110M470 360h60"/>
+    <path fill="#3b3a36" d="M230 318h62l-9 11h-44z"/>
+    <path fill="#b8432f" d="M244 316l4-44c9 9 14 26 14 44z"/>
+    <path fill="#c75a3e" d="M264 316l4-54c12 14 17 34 15 54z"/>
+    <path stroke="#3b3a36" stroke-width="1" fill="none" opacity=".5" d="M247 284h11M246 298h15M268 276h11M267 292h15M266 306h17"/>
+    <path stroke="#3b3a36" stroke-width="1.6" fill="none" stroke-linecap="round" d="M330 118q6-6 12 0q6-6 12 0M366 136q4-4 8 0q4-4 8 0"/>
+    <path fill="#4f6a62" d="M-20 380V196c30-10 58 12 70 52 10 34 22 86 42 132z"/>
+  </svg>
+  <p class="postcard-greet" aria-hidden="true"><span>Greetings from</span> <b>dhr.vn</b></p>
+</div>
 
-        <div class="form-group">
-            <label for="name">Name *</label>
-            <input type="text" id="name" name="name" required>
-        </div>
+<form class="postcard postcard-back" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+  <input type="hidden" name="form-name" value="contact">
+  <div class="postcard-slip">
+    <p class="postcard-warning">Fair warning: I'm not interested in "opportunities" that involve me giving you money, access to my customer list, or promoting your thing.</p>
+  </div>
 
-        <div class="form-group">
-            <label for="email">Email *</label>
-            <input type="email" id="email" name="email" required>
-        </div>
+  <p class="postcard-trap"><label>Don't fill this out if you're human: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
-        <div class="form-group">
-            <label for="subject">Subject *</label>
-            <input type="text" id="subject" name="subject" required>
-        </div>
+  <div class="postcard-message">
+    <label for="message">Message</label>
+    <textarea id="message" name="message" rows="7" required></textarea>
+  </div>
 
-        <div class="form-group">
-            <label for="message">Message *</label>
-            <textarea id="message" name="message" rows="6" required></textarea>
-        </div>
+  <div class="postcard-address">
+    <span class="postcard-stamp" aria-hidden="true"></span>
+    <div class="postcard-line"><label for="name">Name</label><input type="text" id="name" name="name" autocomplete="name" required></div>
+    <div class="postcard-line"><label for="email">Email</label><input type="email" id="email" name="email" autocomplete="email" required></div>
+    <div class="postcard-line"><label for="subject">Subject</label><input type="text" id="subject" name="subject" required></div>
+    <button type="submit" class="postcard-send">Send</button>
+  </div>
 
-        <div class="form-group">
-            <button type="submit" class="submit-btn">Send message</button>
-        </div>
-    </form>
-
+  <p class="postcard-status" role="status" aria-live="polite"></p>
+</form>
 </div>

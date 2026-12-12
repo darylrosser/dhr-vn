@@ -26,6 +26,10 @@ export const ZONES = { workshop: {} };
 
 // What clicking a thing in the room does (hotspot contract labels + targets).
 // Pages open where you sit: on the monitor, or on the phone for contact.
+// ROOM_LINKS off: the computer is the only thing in the room that does anything
+// (it jacks you back in); the TVs, the board, the books and the phone are just
+// things in a room. Set it to true to wire them back up.
+const ROOM_LINKS = false;
 const HOTSPOTS = {
   blog: { label: 'Blog →', visit: '/blog/' },
   about: { label: 'About →', visit: '/about/' },
@@ -360,7 +364,7 @@ export function createWarehouse(scene, renderer, { reducedMotion = false, camera
   phoneScreen.position.set(0, -0.001, PHONE_T / 2 + 0.0004);
   phone.add(phoneCase, phoneEdge, phoneScreen, phoneCam);
   scene.add(phone);
-  makeHotspot(phone, HOTSPOTS.contact, [phoneCase], TEAL);
+  if (ROOM_LINKS) makeHotspot(phone, HOTSPOTS.contact, [phoneCase], TEAL);
   let lockNext = 0;
   updaters.push((t) => {
     if (t < lockNext) return;
@@ -552,7 +556,7 @@ export function createWarehouse(scene, renderer, { reducedMotion = false, camera
       else if (d.role === 'board') whiteboard(o, d);
       else if (d.role === 'light') lights.push(o);
       else if (d.role === 'display') display(o, d.painter);
-      if (d.hotspot && HOTSPOTS[d.hotspot]) makeHotspot(o, HOTSPOTS[d.hotspot]);
+      if (ROOM_LINKS && d.hotspot && HOTSPOTS[d.hotspot]) makeHotspot(o, HOTSPOTS[d.hotspot]);
     });
     if (screens.length) buildScreenWall(screens);
     await Promise.all(lit);

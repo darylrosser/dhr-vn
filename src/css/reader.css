@@ -4,12 +4,8 @@
 /* ---------------------------------------------------------------- top bar */
 
 .bar {
-  position: sticky;
-  top: 0;
+  position: relative;  /* scrolls away with the page */
   z-index: 10;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
   font-size: .95rem;
 }
 .bar-inner {
@@ -18,30 +14,134 @@
   padding: 1.1rem 1.25rem;
   display: flex;
   align-items: baseline;
-  gap: 1.5rem;
+  gap: 1.6rem;
 }
 .bar-name {
-  flex: 1;
-  min-width: 0;
-  font-weight: 600;
+  flex: 0 0 auto;
   color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
 }
-.bar-name:hover { color: var(--link); }
-.bar-nav { display: flex; gap: 1.4rem; }
-.bar-nav a { color: var(--ink-soft); text-decoration: none; transition: color .15s; }
-.bar-nav a:hover { color: var(--ink); }
-.bar-nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--link); text-decoration-thickness: 1px; text-underline-offset: .35em; }
+/* "dhr" in scrawled biro (Reenie Beanie). It sits a touch low and big so its
+   x-height matches the nav beside it. */
+.bar-sig {
+  display: inline-block;
+  font-family: 'Reenie Beanie', var(--font-serif);
+  font-size: 2.75rem;
+  line-height: .6;
+  letter-spacing: .02em;
+  transform: translateY(.12em) rotate(-3deg);
+  transition: color .2s;
+}
+.bar-name:hover .bar-sig { color: var(--link); }
+/* a hoverboard under whichever item you're on ("dhr" at home), idling a few
+   px off the ground (out of the flow, so the header's height doesn't change) */
+.bar-name, .bar-nav a { position: relative; }
+.bar-board {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin: .25rem 0 0 -39px;
+  line-height: 0;
+  pointer-events: none;
+}
+.bar-board svg { overflow: visible; }
+.board-rail, .board-pad, .board-edge { stroke: #2a0f22; stroke-width: 1.1; stroke-linejoin: round; }
+.board-edge { fill: none; }
+.board-deck { fill: #ff5fa8; }  /* bubblegum pink, a nod to that film */
+.board-rail { fill: #c8327a; }
+.board-zig { fill: none; stroke: #7ee85a; stroke-width: 1.3; stroke-linejoin: miter; }
+.board-zag { fill: none; stroke: #ffe14d; stroke-width: 1.1; stroke-linejoin: miter; }
+.board-dots { fill: #b8256c; }
+.board-stripe { fill: none; stroke-linecap: round; }
+.board-stripe-g { stroke: #7ee85a; stroke-width: .9; stroke-dasharray: 4 5; }
+.board-stripe-y { stroke: #ffe14d; stroke-width: .7; stroke-dasharray: 2 5; }
+.board-pad { fill: #a9adb6; }
+.board-pad-in { fill: #7c808a; }
+.board-shine { stroke: #ffd0e6; stroke-width: .9; stroke-linecap: round; opacity: .8; }
+.board-glow { fill: #d6ffc4; opacity: .3; filter: blur(3.5px); }
+.board-shadow { fill: var(--ink); opacity: .14; transform-box: view-box; transform-origin: 50px 31.5px; }
+.board-float { animation: board-bob 2.6s ease-in-out infinite; }
+.board-shadow { animation: board-shadow 2.6s ease-in-out infinite; }
+.board-glow { animation: board-glow 1.3s ease-in-out infinite alternate; }
+.bar-name:hover .board-float { animation-duration: 1.1s; }
+@keyframes board-bob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-2.5px) rotate(1deg); } }
+@keyframes board-shadow { 0%, 100% { transform: scaleX(1); opacity: .16; } 50% { transform: scaleX(.85); opacity: .09; } }
+@keyframes board-glow { from { opacity: .18; } to { opacity: .4; } }
+.board-float { transform-box: view-box; transform-origin: 50px 12px; }
+@media (prefers-reduced-motion: reduce) { .board-float, .board-shadow, .board-glow { animation: none; } }
+/* with JS it lives in the bar and glides between items (hoverboard.js):
+   banking, and grinding the rail under the nav on a quick run */
+.bar-inner { position: relative; }
+.bar-board.is-free { left: 0; top: 0; margin: 0; will-change: transform; }
+.bar-board.is-grinding .board-float { animation: none; }
+.bar-board.is-grinding .board-glow { opacity: 0; animation: none; transition: opacity .15s; }
+.bar-board.is-grinding .board-shadow { opacity: .3; }
+.board-spark {
+  position: fixed;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 100000;
+}
+/* first page of a visit: the pen writes it in, left to right */
+.sign-in .bar-sig { clip-path: inset(-30% 100% -30% -10%); animation: sign 1.1s cubic-bezier(.45, .05, .3, 1) .3s forwards; }
+@keyframes sign { to { clip-path: inset(-30% -10% -30% -10%); } }
+@media (prefers-reduced-motion: reduce) { .sign-in .bar-sig { animation: none; clip-path: none; } }
+/* The nav: top right, level with "dhr". Plain words in the text colour, well
+   spaced so the hoverboard has room to glide between them; the board marks the
+   page you're on. Their first letters still work as keys (nav.js), unshown.
+   The signature is the one handmade thing; the rest is crisp. */
+.bar-inner { align-items: center; }
+.bar-nav {
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+  margin-left: auto;
+  font-size: .95rem;
+}
+.bar-nav a {
+  display: flex;
+  align-items: center;
+  color: var(--ink);
+  text-decoration: none;
+  transition: opacity .2s;
+}
+.bar-nav a:hover, .bar-nav a:focus-visible { opacity: .75; }
+
+/* first page of a visit: the links fade up once the signature is written */
+.sign-in .bar-nav a { opacity: 0; animation: nav-in .5s ease-out forwards; }
+.sign-in .bar-nav a:nth-child(1) { animation-delay: 1.3s; }
+.sign-in .bar-nav a:nth-child(2) { animation-delay: 1.38s; }
+.sign-in .bar-nav a:nth-child(3) { animation-delay: 1.46s; }
+.sign-in .bar-nav a:nth-child(4) { animation-delay: 1.54s; }
+@keyframes nav-in { from { opacity: 0; transform: translateY(-.25rem); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sign-in .bar-nav a { animation: none; opacity: 1; }
+}
 
 @media (max-width: 30rem) {
   .bar-inner { gap: 1rem; }
-  .bar-nav { gap: .9rem; }
+  .bar-nav { gap: 1.4rem; }
+}
+/* small phones (360px): tighter still, so the four fit beside "dhr" */
+@media (max-width: 23.5rem) {
+  .bar-inner { padding-inline: 1rem; gap: .75rem; }
+  .bar-nav { gap: 1rem; font-size: .9rem; }
+}
+@media (max-width: 21rem) {  /* 320px */
+  .bar-inner { padding-inline: .8rem; gap: .5rem; }
+  .bar-nav { gap: .7rem; font-size: .84rem; }
 }
 
 /* ---------------------------------------------------------------- prose */
 
-.reader { padding: 3.5rem 1rem 0; }
+/* inner pages start further down on taller screens, nearer where the homepage
+   intro sits (home sets its own: see "Home is only the intro") */
+.reader { padding: clamp(3.5rem, 15vh, 11rem) 1rem clamp(4rem, 12vh, 8rem); }
 
 .prose {
   max-width: 40rem;          /* ~68 characters of Lora */
@@ -59,6 +159,10 @@
   color: var(--ink-dim);
 }
 .kicker-dim { opacity: .6; }
+/* a post's date and length, under its title */
+.prose h1:has(+ .post-meta) { margin-bottom: .7rem; }
+.post-meta { margin-bottom: 2.2rem; }
+.post-meta .kicker-dim { margin-inline: .25em; }  /* about one extra space either side */
 
 .prose h1 {
   margin: 0 0 2.2rem;
@@ -164,7 +268,7 @@
   margin-top: 3.5rem;
   padding-top: 1.2rem;
   border-top: 1px dashed var(--rule);
-  font-size: .92rem;
+  font-size: .8rem;
   line-height: 1.6;
   color: var(--ink-soft);
 }
@@ -174,38 +278,436 @@
 :target { scroll-margin-top: 5rem; }
 .prose .footnotes li:target, .prose sup:target { background: color-mix(in srgb, var(--mark) 22%, transparent); }
 
-.post-end { margin-top: 3rem; font-size: .95rem; }
+/* the way back, set well apart from the post (.prose p would otherwise give
+   it no space above) */
+.prose .post-end { margin-top: 3.5rem; font-size: .95rem; }
 .post-end a { text-decoration: none; }
 
-/* ---------------------------------------------------------------- contact form */
+/* ---------------------------------------------------------------- Contact: the postcard
+   (content/pages/contact.html, sent by src/js/contact.js) The back of a
+   postcard: write the message on the left, the address lines and a stamp on
+   the right, and press the postmark to send it. A physical thing, so it keeps
+   its own card colour and ink in either theme, like the polaroid on About. */
+.postcard {
+  --card: #fbf8f0;
+  --card-ink: #2a2622;
+  --card-dim: #8c8170;
+  --card-rule: #d8cdb8;
+  --post-red: #a3301f;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  padding: 1.5rem 1.6rem 1.4rem;
+  background: var(--card);
+  color: var(--card-ink);
+  border-radius: 3px;
+  /* how high it sits on the desk (contact.js): closer, so bigger, and its
+     shadow falls further and softer */
+  box-shadow:
+    0 calc(14px + var(--lift) * 9px) calc(34px + var(--lift) * 6px) rgba(0, 0, 0, calc(.16 + var(--lift) * .035)),
+    0 calc(2px + var(--lift) * 4px) calc(5px + var(--lift) * 4px) rgba(0, 0, 0, calc(.14 - var(--lift) * .015));
+  scale: calc(1 + var(--lift) * .012);
+  transition: --lift .3s ease;
+}
+/* card stock: its grain, and the light falling across it from the top left,
+   over everything printed or written on it */
+.postcard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    var(--grain),
+    linear-gradient(135deg, rgba(255, 255, 255, .3), transparent 45%, rgba(110, 90, 60, .07));
+  pointer-events: none;
+}
+/* how far each thing on the table has been dragged (contact.js): not
+   inherited, so the post-it isn't moved twice when its card is */
+/* things dragged off the side don't make the page scroll sideways: clipped
+   at the full-width main column (on the root it would only be "hidden") */
+.reader:has(.postcard-stack) { overflow: clip; }  /* the desk runs on out of view, below too */
+@property --dx { syntax: '<length>'; inherits: false; initial-value: 0px; }
+/* and how high each thing sits, resting on what's under it (contact.js) */
+@property --lift { syntax: '<number>'; inherits: false; initial-value: 0; }
+/* and the twist it's picked up sliding off the mug (contact.js) */
+@property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --dy { syntax: '<length>'; inherits: false; initial-value: 0px; }
 
-.contact-content { display: grid; gap: 2.5rem; }
-.contact-form { font-size: .95rem; }
-.contact-form .hidden { display: none; }
-.form-group { margin: 0 0 1.1rem; }
-.form-group label { display: block; margin-bottom: .35rem; color: var(--ink-dim); }
-.form-group input, .form-group textarea {
-  width: 100%;
-  padding: .65rem .75rem;
-  font: inherit;
-  font-size: 1rem;
-  color: var(--ink);
-  background: var(--bg-raised);
-  border: 1px solid var(--rule);
-  border-radius: 3px;
+/* two postcards on the table: the picture side underneath, its greeting
+   peeking out above the one you write on */
+.postcard-stack {
+  position: relative;
+  margin: 9.4rem 0 1rem;
+  /* paper grain, barely there: for the cards and the post-it (which can leave its card) */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .24 0 0 0 0 .15 .3 0 0 0 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.form-group input:focus, .form-group textarea:focus { border-color: var(--link); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--link) 25%, transparent); }
-.submit-btn {
-  font: 600 .95rem var(--font-serif);
-  padding: .65rem 1.3rem;
-  color: var(--bg);
-  background: var(--link);
+.postcard-message { grid-area: 1 / 1; }
+.postcard-address { grid-area: 1 / 2; }
+.postcard-back { z-index: 1; rotate: calc(-.7deg + var(--spin)); translate: var(--dx, 0px) var(--dy, 0px); }
+.postcard-front {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 1.5rem 2rem;
+  --x0: -1.6rem;
+  --y0: -7.2rem;
+  translate: calc(var(--x0) + var(--dx, 0px)) calc(var(--y0) + var(--dy, 0px));
+  rotate: calc(-3.5deg + var(--spin));
+}
+/* the photo, with the card's white border round it */
+.postcard-scene { position: absolute; inset: .55rem; width: calc(100% - 1.1rem); height: calc(100% - 1.1rem); border-radius: 1px; }
+.postcard-greet { position: relative; margin: 0; line-height: 1; rotate: -4deg; transform-origin: left top; }
+.postcard-greet span { display: block; margin: 0 0 -.3rem .3rem; font: 2.3rem/1 'Reenie Beanie', var(--font-serif); color: #2f4a46; }
+.postcard-greet b {
+  font: 800 3.4rem/1 var(--font-serif);
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: #b8432f;
+  text-shadow: 2px 2px 0 #fbf3e2, 4px 4px 0 #2f4a46;
+}
+/* the slip: a post-it, stuck on along its top edge, the bottom lifting off
+   (the shadow is deeper there). --slip for the colour: baby blue is #cfe6f5. */
+.postcard-slip {
+  --slip: #fbe98a;
+  position: relative;
+  z-index: 2;
+  grid-column: 1 / -1;
+  justify-self: start;
+  max-width: 22rem;
+  margin-bottom: 1.2rem;
+  padding: 1.2rem 1.2rem 1rem;
+  background:
+    var(--grain, none),
+    linear-gradient(var(--slip), color-mix(in srgb, var(--slip), #c9a640 12%));
+  color: #2a2622;
+  border-radius: 1px 1px 2px 2px;
+  box-shadow:
+    0 calc(1px + var(--lift) * 2px) calc(1px + var(--lift) * 3px) rgba(0, 0, 0, .12),
+    0 calc(12px + var(--lift) * 8px) calc(12px + var(--lift) * 10px) -7px rgba(0, 0, 0, .32),
+    0 calc(6px + var(--lift) * 4px) calc(5px + var(--lift) * 4px) -4px rgba(0, 0, 0, .2);  /* under the lifted edge */
+  scale: calc(1 + var(--lift) * .012);
+  rotate: 2.2deg;
+}
+.postcard-warning { margin: 0; font: 1.85rem/1.05 'Reenie Beanie', var(--font-serif); }
+/* the bottom lifting off the card: it bends up through a shadowed crease,
+   its very edge catching the light */
+.postcard-slip::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 18%;
+  border-radius: inherit;
+  background: linear-gradient(transparent, rgba(120, 90, 0, .07) 55%, rgba(255, 255, 255, .28) 92%, rgba(255, 255, 255, .1));
+  pointer-events: none;
+}
+/* the sticky strip along the top: stuck flat, so a touch darker than the rest */
+.postcard-slip::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2.6rem;
+  background: linear-gradient(rgba(150, 115, 10, .09), rgba(150, 115, 10, .04));
+  border-bottom: 1px solid rgba(150, 115, 10, .1);
+  pointer-events: none;
+}
+
+/* with JS: stuck over the address side. Peel it off with the button, or
+   drag it anywhere (contact.js); it stays where it's dropped. */
+.postcard-slip.is-live {
+  /* hanging off the card's right edge, over the stamp and the address lines;
+     it overhangs less when the page has no margin to spare */
+  position: absolute;
+  top: .4rem;
+  right: max(-11rem, calc((100% - 100vw) / 2 + 1rem));
+  width: 19rem;
+  min-height: 19rem;
+  max-width: none;
+  margin: 0;
+  padding-top: 3.3rem;  /* written under the sticky strip */
+  translate: var(--dx, 0px) var(--dy, 0px);
+  rotate: calc(1.4deg + var(--spin));
+  transform-origin: 50% 0;  /* it pivots on its sticky strip */
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: --lift .3s ease, rotate .15s;
+}
+/* the cards can be picked up and moved too (contact.js; mouse only, so a
+   phone can still scroll past them). Fields stay for typing. */
+@media (hover: hover) {
+  .postcard-front, .postcard.is-live { cursor: grab; }
+  .postcard input, .postcard textarea { cursor: text; }
+  .postcard label { cursor: default; }
+}
+.postcard.is-dragging, .postcard-front.is-dragging { cursor: grabbing; }
+/* sliding off the mug's rim, or settling as it's put down */
+.is-settling { transition: --dx .35s ease-out, --dy .35s ease-out, left .35s ease-out, top .35s ease-out, --spin .35s ease-out, --lift .3s ease !important; }
+
+/* The desk (a big enough screen and a mouse): the card you write on is at the
+   bottom of the pile, under the picture card, with a book and a mug on top.
+   Dig it out. Tabbing into the form brings it up (contact.js). Elsewhere the
+   pile is just the two cards, the book and mug left out. */
+.desk-book, .desk-mug, .desk-watch, .desk-ring { display: none; }
+@media (min-width: 860px) and (hover: hover) and (pointer: fine) {
+  .postcard-stack { margin: 4.5rem 0 18rem; }
+  .postcard-back { z-index: 2; }
+  /* overlapping the bottom of the form (and the postmark), mostly below it */
+  .postcard-front { --x0: -2.5rem; --y0: 14.2rem; z-index: 4; rotate: calc(-2.4deg + var(--spin)); }
+
+  .desk-book, .desk-mug, .desk-watch { display: block; position: absolute; cursor: grab; translate: var(--dx, 0px) var(--dy, 0px); }
+  .desk-book.is-dragging, .desk-mug.is-dragging, .desk-watch.is-dragging { cursor: grabbing; }
+  /* Everything on the desk is to one scale, about 101px to the inch (the 3in
+     post-it is 19rem), and seen from one angle: from above and a little in
+     front, so you see a sliver of the near side of anything tall, about 3%
+     of its height. The book's the Tor hardback: 6.3 x 9.5in, 1.6in thick.
+     On top of the pile, across the post-it's corner, running off the side. */
+  .desk-book {
+    z-index: 6; left: calc(100% - 3.4rem); top: 11.6rem; width: 40rem; rotate: calc(8deg + var(--spin));
+    border-radius: 1px 3px 3px 1px;  /* boards: crisp corners */
+    box-shadow:
+      0 0 0 .5px rgba(0, 0, 0, .5),  /* the board's edge */
+      0 calc(1px + var(--lift) * 2px) calc(1px + var(--lift) * 2px) rgba(0, 0, 0, .35),  /* where it meets the desk */
+      0 calc(7px + var(--lift) * 8px) calc(12px + var(--lift) * 10px) rgba(0, 0, 0, .26);  /* 1.6in tall: under half the mug's */
+    scale: calc(1 + var(--lift) * .012);
+    transition: --lift .3s ease;
+  }
+  .desk-book img { display: block; width: 100%; height: auto; border-radius: inherit; pointer-events: none; }
+  /* its near (bottom) edge, 3% of 1.6in: the front and back boards' edges
+     with the pages between; at the left the spine, just the cover's
+     thickness wrapped round the pages' rounded back; at the right the pages sit a little back from the
+     boards' edges (the squares), so in their shade */
+  .desk-book::before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 5px;
+    border-radius: 0 0 2px 4px;
+    background:
+      linear-gradient(90deg, #121016 0, #2c2832 2px, #17141c 4px, transparent 5px),
+      linear-gradient(#15131a 0 1px, transparent 1px calc(100% - 1px), #15131a calc(100% - 1px)),
+      linear-gradient(90deg, transparent calc(100% - 13px), rgba(110, 90, 60, .28) calc(100% - 10px)),
+      linear-gradient(#f2ead8, #d4c9b3);
+    box-shadow: 0 1px 1.5px rgba(0, 0, 0, .4);
+    pointer-events: none;
+  }
+  .desk-book::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    /* a hardcover from above: the rounded spine along the left edge, then
+       the hinge, the groove where the board bends, a fine line just in */
+    background:
+      linear-gradient(90deg,
+        rgba(0, 0, 0, .55) 0, rgba(0, 0, 0, .2) .8%, rgba(255, 255, 255, .16) 1.8%, rgba(0, 0, 0, .1) 3.4%,
+        transparent 4.6%, transparent 6.2%,
+        rgba(0, 0, 0, .38) 6.5%, rgba(0, 0, 0, .1) 6.9%, rgba(255, 255, 255, .22) 7.3%, transparent 8.2%),
+      linear-gradient(rgba(255, 255, 255, .08), transparent 30%, transparent 85%, rgba(0, 0, 0, .12));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset -1px 0 0 rgba(0, 0, 0, .25);
+    pointer-events: none;
+  }
+
+  /* to scale: a mug is about 3.2in across, bigger than the 3in post-it; on
+     the desk to the left, its rim over the form's corner */
+  .desk-mug { --cup: 20rem; z-index: 8; left: -26rem; top: -1.9rem;  /* handle on the left, off the papers; running off the side of the view */ width: calc(var(--cup) * 124 / 88);
+    /* the tallest thing on the desk (3.8in), so the longest shadow */
+    filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, .2)) drop-shadow(0 calc(16px + var(--lift) * 5px) calc(14px + var(--lift) * 4px) rgba(0, 0, 0, .2));
+    scale: calc(1 + var(--lift) * .012);
+    rotate: var(--spin);
+    transition: --lift .3s ease;
+  }
+  .desk-mug svg { display: block; width: 100%; height: auto; }
+
+  /* the pocket watch: 50mm across, half an inch thick, so a short shadow;
+     lying open across the lower half of the picture card, off the mug's line */
+  .desk-watch {
+    z-index: 5; left: -7rem; top: 21rem; width: calc(420rem / 16); rotate: calc(-7deg + var(--spin));
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .3)) drop-shadow(0 calc(3px + var(--lift) * 5px) calc(4px + var(--lift) * 4px) rgba(0, 0, 0, .22));
+    scale: calc(1 + var(--lift) * .012);
+    transition: --lift .3s ease;
+  }
+  .desk-watch svg { display: block; overflow: visible; }
+  .watch-body { width: 100%; height: auto; }
+  .watch-numerals { font: 600 15px/1 var(--font-serif); letter-spacing: -.04em; }
+  /* the lid turns on the hinge (just right of it) to lie over the face */
+  .watch-lid { position: absolute; left: calc(2rem / 16); top: calc(52rem / 16); width: calc(196rem / 16); height: calc(196rem / 16); transform-origin: calc(100% + 5px) 50%; transition: transform .5s cubic-bezier(.5, 0, .3, 1); }
+  .watch-lid svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .watch-lid .lid-out { visibility: hidden; }
+  .desk-watch.is-shut .watch-lid { transform: scaleX(-1); }
+  .desk-watch.is-shut-face .lid-in { visibility: hidden; }
+  .desk-watch.is-shut-face .lid-out { visibility: visible; }
+  /* click it for a sip (contact.js): the coffee sits lower in the mug, so
+     it shifts down (the mug's a little in front of you), showing more of the
+     inside wall, with the rim's shadow on it and tide marks where it was */
+  .desk-mug .mug-coffee { transition: transform .6s ease, opacity .4s ease; }
+  .desk-mug.is-empty .mug-coffee { opacity: 0; }
+  .desk-mug .mug-shade { transition: opacity .6s ease; }
+  .desk-mug .mug-dregs { opacity: 0; transition: opacity .4s ease .3s; }
+  .desk-mug.is-empty .mug-dregs { opacity: .45; }
+  .desk-mug .mug-tide circle { opacity: .3; }
+
+  /* rings on a card, the post-it or the book stay within its edges */
+  .desk-stains { position: absolute; z-index: 1; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+  /* where the mug has been sitting: a faint, uneven coffee ring */
+  .desk-ring {
+    display: block;
+    position: absolute;
+    z-index: 0;  /* on the desk: under everything */
+    width: 20rem;  /* the mug's --cup */
+    aspect-ratio: 1;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 52% 48%, transparent 63%, rgba(115, 72, 30, .26) 66%, rgba(115, 72, 30, .09) 69%, transparent 72%),
+      radial-gradient(circle at 47% 53%, transparent 64%, rgba(115, 72, 30, .12) 67%, transparent 71%);
+  }
+}
+
+/* it lifts a little under the pointer, and wiggles once when it first comes
+   into view: it's a thing you can move, not part of the card */
+.postcard-slip.is-live:hover { rotate: calc(3deg + var(--spin)); }
+.postcard-slip.is-nudge { animation: slip-nudge 1.1s ease-in-out; }
+@keyframes slip-nudge {
+  0%, 100% { rotate: 1.4deg; }
+  25% { rotate: 4.5deg; }
+  55% { rotate: -.2deg; }
+  80% { rotate: 2.2deg; }
+}
+@media (prefers-reduced-motion: reduce) { .postcard-slip.is-nudge { animation: none; } }
+.postcard-slip.is-dragging { cursor: grabbing; rotate: calc(4deg + var(--spin)); }
+.postcard-slip.is-peeled { opacity: 0; scale: 1.1; rotate: 10deg; transition: opacity .4s ease-in, scale .4s, rotate .4s; pointer-events: none; }
+
+.postcard-trap { display: none; }
+.postcard label {
+  font: 600 .66rem/1 var(--font-serif);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--card-dim);
+}
+.postcard input, .postcard textarea {
+  font: 1.65rem/1 'Reenie Beanie', var(--font-serif);
+  color: var(--card-ink);
+  background: transparent;
   border: 0;
-  border-radius: 3px;
-  cursor: pointer;
-  transition: background .15s;
+  border-radius: 0;
+  outline: none;
 }
-.submit-btn:hover { background: var(--ink); }
+
+/* the message, on ruled lines */
+.postcard-message { display: grid; align-content: start; gap: .4rem; padding-right: 1.4rem; border-right: 1px solid var(--card-rule); }
+.postcard textarea {
+  --rule-h: 2rem;
+  width: 100%;
+  min-height: calc(var(--rule-h) * 7);
+  max-height: calc(var(--rule-h) * 20);  /* then it scrolls, the lines with it */
+  field-sizing: content;  /* grows a line at a time as you write (contact.js does it where this isn't supported) */
+  padding: 0 .2rem;
+  line-height: var(--rule-h);
+  resize: none;
+  background: repeating-linear-gradient(transparent 0 calc(var(--rule-h) - 1px), var(--card-rule) calc(var(--rule-h) - 1px) var(--rule-h)) local;
+}
+
+/* the address side: stamp up top, three lines, the postmark to send */
+.postcard-address { display: flex; flex-direction: column; padding-left: 1.4rem; }
+.postcard-stamp {
+  align-self: flex-end;
+  width: 3.6rem;
+  height: 4.4rem;
+  margin-bottom: .6rem;
+  padding: 5px;
+  rotate: 3deg;
+  /* red with a gold star, on white (the inset shadow) with perforated edges (the mask) */
+  background-color: #da251d;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10.1 1.5 L12.1 7.6 L18.5 7.5 L13.4 11.3 L15.3 17.5 L10 13.8 L4.8 17.6 L6.6 11.4 L1.6 7.7 L8 7.5Z' fill='%23ffcd00' stroke='%23e0a800' stroke-width='.6' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-origin: content-box;
+  background-clip: content-box;
+  background-size: 62% auto;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 5px #fff;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle, #0000 2.2px, #000 2.5px) -4px -4px / 8px 8px round border-box;
+  mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle, #0000 2.2px, #000 2.5px) -4px -4px / 8px 8px round border-box;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25));
+}
+.postcard-line {
+  display: flex;
+  align-items: baseline;
+  gap: .6rem;
+  margin-top: .9rem;
+  border-bottom: 1px solid var(--card-rule);
+  transition: border-color .2s;
+}
+.postcard-line:focus-within { border-color: var(--card-ink); }
+.postcard-line input { flex: 1; min-width: 0; padding: .1rem 0 0; }
+.postcard-message:focus-within label { color: var(--card-ink); }
+
+/* the postmark: press it to send */
+.postcard-send {
+  align-self: flex-end;
+  width: 5rem;
+  height: 5rem;
+  margin-top: auto;
+  translate: 0 .6rem;
+  border-radius: 50%;
+  border: 2px solid var(--post-red);
+  box-shadow: inset 0 0 0 4px var(--card), inset 0 0 0 5.5px var(--post-red);
+  background: transparent;
+  color: var(--post-red);
+  font: 700 .78rem/1 var(--font-serif);
+  letter-spacing: .22em;
+  text-indent: .22em;
+  text-transform: uppercase;
+  rotate: -14deg;
+  opacity: .82;
+  cursor: pointer;
+  transition: opacity .15s, scale .15s;
+}
+.postcard-send:hover, .postcard-send:focus-visible { opacity: 1; scale: 1.06; outline: none; }
+.postcard-send:active { scale: .94; }
+.postcard-send:disabled { cursor: progress; opacity: .5; }
+.postcard-address .postcard-line:last-of-type { margin-bottom: 1.6rem; }
+
+.postcard-status { grid-column: 1 / -1; margin: .6rem 0 0; font: 1.6rem/1 'Reenie Beanie', var(--font-serif); color: var(--post-red); }
+.postcard-status:empty { display: none; }
+
+/* sent: off it goes, and a note where it was */
+.postcard-back.is-sent { animation: postcard-off .9s cubic-bezier(.55, 0, .8, .4) forwards; pointer-events: none; }
+@keyframes postcard-off { to { translate: 12vw 110vh; rotate: 16deg; } }
+/* where the card was: over the desk, the card's own spot */
+.postcard-done {
+  position: absolute;
+  z-index: 50;
+  inset: 40% 0 auto;
+  margin: 0;
+  text-align: center;
+  font: 2.4rem/1 'Reenie Beanie', var(--font-serif);
+  rotate: -2deg;
+  animation: postcard-done .6s ease .5s backwards;
+}
+@keyframes postcard-done { from { opacity: 0; translate: 0 8px; } }
+@media (prefers-reduced-motion: reduce) { .postcard-back.is-sent, .postcard-done { animation: none; } }
+
+/* phones: the two halves stack, message first */
+@media (max-width: 640px) {
+  .postcard { grid-template-columns: 1fr; padding: 1.2rem 1.1rem 1.2rem; }
+  .postcard-back { rotate: -.4deg; }
+  .postcard-stack { margin-top: 8.6rem; }
+  .postcard-address { grid-area: 2 / 1; }
+  .postcard-front { --x0: -.4rem; --y0: -6.4rem; padding: 1.3rem 1.2rem; rotate: -2.5deg; }
+  .postcard-greet b { font-size: 2.6rem; }
+  .postcard-slip.is-live { position: relative; top: auto; right: auto; width: auto; min-height: 0; grid-area: 2 / 1; margin: .4rem -.6rem 0; }
+  .postcard-message { padding: 0 0 1.1rem; border-right: 0; border-bottom: 1px solid var(--card-rule); }
+  .postcard-address { padding: .6rem 0 0; }
+  .postcard-stamp { position: absolute; top: -1.4rem; right: .8rem; margin: 0; }
+}
+
+/* Contact: every paragraph the same size (no larger intro, unlike About) */
+.about.contact > p:first-of-type { font-size: 1em; line-height: inherit; }
+
+/* phones and upright tablets: no margins, so the notes hide, as on About */
+@media (max-width: 859px) { .about.contact .note { display: none; } }
 
 /* ---------------------------------------------------------------- dossier (About) */
 /* A dark amber screen set into the page, in either theme. Short fields only;
@@ -299,26 +801,19 @@
   color: inherit;
   padding: 0 .15em;
 }
-.home-intro > p:first-child { font-size: 1.16em; line-height: 1.6; }
+/* the homepage intro is set larger than body text, every paragraph alike */
+.home-intro > p { font-size: 1.16em; line-height: 1.6; }
+
+/* Home is only the intro: it sits a little above the middle of the screen
+   (the space above and below it split 2 : 3, so about 40% down), under the header. */
+body:has(.reader > .home) { display: flex; flex-direction: column; min-height: 100svh; }
+.reader:has(> .home) { flex: 1; display: flex; flex-direction: column; padding-block: 2rem 3rem; }
+.reader:has(> .home)::before { content: ""; flex: 2; }
+.reader:has(> .home)::after { content: ""; flex: 3; }
+.reader > .home { width: 100%; }
 
 /* ---------------------------------------------------------------- contents
-   Home and Writing: numbered rows, a dot leader, a value on the right. */
-
-.contents { margin-top: 5rem; }
-.prose .contents-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  margin: 0 0 1.6rem;
-  padding-bottom: .7rem;
-  border-bottom: 1px solid var(--rule);
-}
-.prose .contents-head h2 { margin: 0; font-size: 1.05rem; font-weight: 600; letter-spacing: .01em; }
-.contents-head span { font-size: .88rem; font-style: italic; color: var(--ink-dim); }
-
-.prose .toc-part { margin: 2.4rem 0 .5rem; font-size: .82rem; font-style: italic; color: var(--ink-dim); }
-.prose .contents-head + .toc-part { margin-top: 0; }
+   Writing: numbered rows, a dot leader, a value on the right. */
 
 .prose .toc { list-style: none; margin: 0; padding: 0; }
 .prose .toc li + li { margin-top: 0; }
@@ -405,78 +900,664 @@
 .peek-caption { margin: .6rem 0 0; font-size: .8rem; font-style: italic; line-height: 1.4; color: var(--ink-dim); }
 @media (max-width: 80rem), (hover: none) { .peek { display: none; } }
 
-/* ---------------------------------------------------------------- the shelf
-   Home, under Reading: this year's books as spines on a board (a sliver of
-   each cover, taller for longer books). Pointing at one pulls it forward and
-   opens it out to its cover; the caption names it. */
+/* ---------------------------------------------------------------- the pile
+   Home: every book I've read, swept into heaps at the foot of the page, with
+   the broom left leaning on them. Sweep them about; click one for my thoughts
+   (favourites.js). Without JS there's no pile, just the text. */
 
-.prose .spines { margin: 1.4rem 0 0 2.8rem; }
-.spines-row {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 7.4rem;
-  padding: 0 .3rem;
-  border-bottom: 3px solid var(--rule);
-  box-shadow: 0 6px 10px -8px rgba(0, 0, 0, .6);
+/* the book, picked up out of the heap and turned over (favourites.js): on
+   its back, where the publisher's blurbs go, my thoughts on it, my rating as
+   the pull quote; coloured from its own cover (--back) */
+.fav-card {
+  width: 100vw;
+  max-width: none;
+  height: 100svh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  place-items: center;
+  perspective: 1800px;
 }
-.spine {
+.fav-card[open] { display: grid; }  /* only when open: a plain display here would keep the closed one on the page */
+.fav-card::backdrop { background: color-mix(in srgb, var(--bg) 60%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.fav-card[open]::backdrop { animation: fade-in .4s ease-out; }
+.fav-card.is-leaving::backdrop { opacity: 0; transition: opacity .6s ease-in .15s; }
+@keyframes fade-in { from { opacity: 0; } }
+.fav-book {
   position: relative;
-  flex: 0 1 .62rem;
-  min-width: .28rem;
-  height: calc(3.9rem + var(--h) * 2.5rem);
-  border-radius: 2px 2px 0 0;
-  overflow: hidden;
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+  transform: rotateY(-166deg);
+}
+.fav-face { position: absolute; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.fav-front, .fav-back { inset: 0; border-radius: 2px 5px 5px 2px; }
+.fav-front { transform: translateZ(calc(var(--t) / 2)); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .55); }
+.fav-front img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+/* the spine down the left, the pages' edge down the right */
+.fav-spine, .fav-pages { top: 0; left: calc(50% - var(--t) / 2); width: var(--t); height: 100%; }
+.fav-spine { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); background: linear-gradient(90deg, rgba(0, 0, 0, .35), transparent 30%, transparent 70%, rgba(0, 0, 0, .35)), var(--back); }
+.fav-pages {
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 3px));
+  background: repeating-linear-gradient(90deg, #f3ecdc 0 1px, #ddd3bf 1px 2px), #ece4d2;
+  height: calc(100% - 6px);
+  top: 3px;
+}
+.is-audio .fav-pages { background: #1b1c20; }
+/* the back cover */
+.fav-back {
+  transform: rotateY(180deg) translateZ(calc(var(--t) / 2));
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.6rem 1.7rem 1.3rem;
+  overflow: hidden;  /* no scrolling: long reviews are cut to fit (favourites.js) */
+  background: var(--back);
+  color: #f6f1e6;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .55);
+}
+.fav-book.is-light .fav-back { color: #1f1b17; }
+.fav-quote { margin: 0; text-align: center; }
+.fav-stars {
+  display: inline-block;  /* so the fill's measured across the stars alone */
+  font-size: 1.6rem;
+  letter-spacing: .12em;
+  color: transparent;
+  background: linear-gradient(90deg, #f2c14e calc(var(--r) / 5 * 100%), rgba(255, 255, 255, .22) 0);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.fav-by { display: block; margin-top: .1rem; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+.fav-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.fav-blurb { flex: 1; font-size: .95rem; line-height: 1.6; }
+.fav-blurb p { margin: 0 0 .75em; }
+.fav-blurb p:first-child::first-letter { font-size: 1.15em; font-weight: 700; }
+.fav-none { font-style: italic; opacity: .75; }
+.fav-rest { color: inherit; font-weight: 600; white-space: nowrap; text-decoration: underline; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.fav-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-top: .8rem; border-top: 1px solid currentColor; border-top-color: color-mix(in srgb, currentColor 25%, transparent); }
+.fav-title { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.25; text-transform: uppercase; letter-spacing: .04em; }
+.fav-author { margin: .15rem 0 0; font-size: .85rem; opacity: .85; }
+.fav-meta { margin: .35rem 0 0; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; opacity: .65; }
+.fav-more { display: inline-block; margin-top: .5rem; font-size: .85rem; color: inherit; text-decoration: underline; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.fav-barcode { flex: none; width: 8.5rem; padding: .3rem .15rem .2rem;  /* wide enough for a phone to read each bar */ background: #fff; color: #111; font-size: .55rem; letter-spacing: .04em; text-align: center; }
+.fav-barcode-bars { display: block; width: 100%; height: 2.2rem; fill: #000; }
+.fav-close {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-dim);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 1;
+}
+.fav-close:hover, .fav-close:focus-visible { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+
+/* ---- the pile: swept into heaps at the foot of the page (favourites.js) */
+.home mark .pile-toggle { color: inherit; text-decoration: none; cursor: pointer; }
+.home mark:has(.pile-toggle) { transition: background-color .2s ease; }
+.home mark:has(.pile-toggle:hover) { background: color-mix(in srgb, var(--mark) 42%, transparent); }
+/* no reserved scrollbar strip on the homepage (base.css keeps one elsewhere):
+   it doesn't scroll, and the heap should run right to the edge */
+html:has(.reader > .home) { scrollbar-gutter: auto; }
+/* ...but the header and text keep to the same width as everywhere else, so
+   the nav doesn't shift between pages (--sbw: the scrollbar, build.mjs) */
+html:has(.reader > .home) body { padding-right: var(--sbw, 0px); }
+/* the whole page tall, at the top of it; only the books and broom take the pointer */
+.pile {
+  position: absolute; left: 0; top: 0; width: 100%; z-index: 30;
+  pointer-events: none; overflow: hidden;
+  user-select: none; -webkit-user-select: none;
+  opacity: 0; transition: opacity .7s ease;
+}
+.pile.is-in { opacity: 1; }
+/* leaving home, the heap tips off the bottom of the screen as the next page
+   comes in (a cross-page view transition; base.css turns them on). Named only
+   on the way out (favourites.js); coming back, the books rise in instead. */
+.pile.is-leaving { view-transition-name: home-pile; }
+::view-transition-old(home-pile) { animation: pile-out .55s cubic-bezier(.55, 0, .85, .45) forwards; }
+@keyframes pile-out { to { translate: 0 55vh; rotate: 3deg; opacity: 0; } }
+.pile-book {
+  position: absolute;
+  aspect-ratio: 2 / 3;
+  padding: 0; border: 0; background: none;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+  border-radius: 1px 3px 3px 1px;
+  transition: scale .2s ease;
+  will-change: translate, rotate;
+}
+/* the cover's spine crease and a little sheen, so it reads as board, not paper */
+.pile-book::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.28) 0, rgba(255,255,255,.18) 3.5%, rgba(0,0,0,.08) 6%, transparent 10%),
+    linear-gradient(160deg, rgba(255,255,255,.12), transparent 40%);
+}
+.pile-book img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+/* an audiobook: a square, thin, glossy case (its cover art is square) */
+.pile-book.is-audio { aspect-ratio: 1; border-radius: 3px; }
+.pile-book.is-audio::after {
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.26), rgba(255,255,255,.06) 30%, transparent 45%),
+    linear-gradient(315deg, rgba(255,255,255,.08), transparent 25%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+}
+.pile-book:focus-visible { scale: 1.06; }
+.pile-book.is-clicked:focus-visible { scale: none; }  /* back from its card after a click */
+/* holding the broom: it's the pointer, everywhere, and a finger drags it */
+.broom-on, .broom-on * { cursor: none !important; }
+.broom-on { touch-action: none; }
+/* the text's words, once the broom's been picked up (favourites.js splits them) */
+.w { display: inline-block; position: relative; }
+/* (favourites.js) the page in a box that clips whatever's swept past its edges,
+   laid out just as the page was */
+.sweep-clip { display: flex; flex-direction: column; flex: 1 0 auto; overflow: clip; }
+/* the footnotes' rule and numbers, as things that can be swept (see above) */
+.home.is-split .footnotes { border-top: 0; padding-top: 0; }
+.home.is-split .footnotes ol { list-style: none; }
+.fn-rule { display: block; width: 100%; height: 0; border-top: 1px dashed var(--rule); margin-bottom: 1.2rem; }
+.fn-num { width: 1.4rem; margin-left: -1.4rem; color: var(--ink-dim); }
+/* the highlight goes with its words when they're swept (shadows fill the spaces between) */
+.home.is-split mark { background: none; }
+.home.is-split mark .w {
+  --hl: color-mix(in srgb, var(--mark) 26%, transparent);
+  background: var(--hl);
+  box-shadow: .14em 0 0 var(--hl), -.14em 0 0 var(--hl);
+}
+
+/* the broom: leaning on the right-hand heap until you pick it up */
+.broom {
+  position: absolute; left: 0; top: 0; z-index: 100000;
+  width: 0; height: 0;
+  pointer-events: none;
+}
+.broom svg {
+  position: absolute; left: -190px; top: -90px;
+  overflow: visible;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .35));
+  transform-origin: 190px 90px;
+  transition: transform .15s ease, filter .15s ease;
+}
+/* resting: click it to pick it up (only its handle and head take the click) */
+.broom-grip { stroke: transparent; stroke-width: 26; stroke-linecap: round; pointer-events: stroke; cursor: grab; }
+.broom-grip-head { fill: transparent; pointer-events: fill; cursor: grab; }
+.broom.is-held :is(.broom-grip, .broom-grip-head) { pointer-events: none; }
+.broom:not(.is-held):has(.broom-grip:hover, .broom-grip-head:hover) svg {
+  transform: rotate(-5deg) translate(-2px, -6px);
+  filter: drop-shadow(0 9px 7px rgba(0, 0, 0, .35));
+}
+/* picked up and put down: it travels to the hand, and back to the heap */
+.broom.is-moving { transition: translate .3s cubic-bezier(.3, 0, .2, 1), rotate .3s cubic-bezier(.3, 0, .2, 1); }
+/* held up off the floor: a touch bigger, its shadow further away */
+.broom.is-held svg { transform: scale(1.04) translate(-3px, -4px); filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .35)); }
+.broom.is-held.is-down svg { transform: none; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .4)); }
+.broom-handle { stroke: #a8743f; stroke-width: 7; stroke-linecap: round; }
+.broom-head { fill: #5a3d24; }
+.broom-bolt { fill: #c9a56a; }
+.broom-bristles line { stroke: #d8b36a; stroke-width: 2.2; stroke-linecap: round; }
+/* pressed down, the bristles splay a little */
+.broom-bristles { transform-box: fill-box; transform-origin: left center; transition: transform .15s ease; }
+.broom.is-down .broom-bristles { transform: scaleX(1.25) scaleY(1.03); }
+@media (prefers-reduced-motion: reduce) { .pile { transition: none; } }
+
+/* ---------- the game (favourites.js): sweep the page clear and it's on ---------- */
+.game-title {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: 'Reenie Beanie', var(--font-serif);
+  font-size: clamp(4.5rem, 13vw, 10rem);
+  line-height: 1;
+  color: var(--ink);
+  pointer-events: none;
+  z-index: 100002;
+  rotate: -4deg;
+  clip-path: inset(-30% 100% -30% -10%);
+  animation: sign 1.1s cubic-bezier(.45, .05, .3, 1) .1s forwards;
+}
+@media (prefers-reduced-motion: reduce) { .game-title { animation: none; clip-path: none; } }
+/* "Game Over." gets a line under it */
+.game-title { grid-auto-flow: row; align-content: center; gap: .6rem; text-align: center; }
+.game-title.is-over { background: radial-gradient(ellipse 38rem 16rem at center, color-mix(in srgb, var(--bg) 88%, transparent), transparent 75%); clip-path: none; animation: none; }
+.game-back {
+  justify-self: center;
+  margin-top: .8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-family: var(--font-serif);
+  font-size: .95rem;
+  color: var(--link);
+  pointer-events: auto;
+  cursor: pointer !important;
+  rotate: 4deg;
+}
+.broom-on .game-back { cursor: pointer !important; }
+/* the top 10, under "Game Over.": arcade initials, written by hand */
+.game-title.is-over:has(.game-board) { background: radial-gradient(ellipse 40rem 34rem at center, color-mix(in srgb, var(--bg) 92%, transparent), transparent 78%); }
+.game-board {
+  justify-self: center;
+  width: min(17rem, 80vw);
+  margin-top: .4rem;
+  font: .95rem/1.2 var(--font-serif);
+  color: var(--ink);
+  pointer-events: auto;
+  rotate: 4deg;
+  animation: board-in .4s ease-out;
+}
+@keyframes board-in { from { opacity: 0; translate: 0 8px; } }
+.broom-on .game-board, .broom-on .game-board * { cursor: auto !important; }
+.broom-on .game-board input { cursor: text !important; }
+.game-board p { margin: 0 0 .5rem; font-size: .8rem; color: var(--ink-dim); }
+.game-board ol { list-style: none; margin: 0; padding: 0; }
+.game-board li {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr auto;
+  align-items: baseline;
+  padding: .12rem .4rem;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.game-board li b { font-weight: normal; color: var(--ink-dim); font-size: .8rem; text-align: left; }
+.game-board li span { font: 1.6rem/1 'Reenie Beanie', var(--font-serif); letter-spacing: .12em; text-align: left; }
+.game-board li em { font-style: normal; }
+.game-board li.is-mine { background: color-mix(in srgb, #ff5fa8 16%, transparent); }
+.game-board input {
+  width: 4.2rem;
+  padding: 0;
+  border: 0;
+  border-bottom: 1.5px dashed var(--ink-dim);
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--ink);
+  text-transform: uppercase;
+  outline: none;
+}
+.game-board input:focus { border-bottom-style: solid; border-color: #ff5fa8; }
+.game-board input::placeholder { color: var(--ink-dim); opacity: .6; }
+.game-title.is-over span { clip-path: inset(-30% 100% -30% -10%); animation: sign 1.1s cubic-bezier(.45, .05, .3, 1) .1s forwards; }
+.game-title small {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--ink);
+  rotate: 4deg;
+}
+/* the goal, seen from above: a net along the top edge, open to the field, a post at each end */
+.game-goal {
+  position: absolute;
+  z-index: 999999;
+  border: 3px solid var(--ink);
+  border-top: 0;
+  border-bottom: 0;
+  background:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--ink) 22%, transparent) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--ink) 22%, transparent) 0 1px, transparent 1px 9px);
+  transform-origin: center top;
+  pointer-events: none;
+}
+.game-goal::before, .game-goal::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.game-goal::before { left: -6px; }
+.game-goal::after { right: -6px; }
+/* the score, bottom left */
+.game-score {
+  position: fixed;
+  left: 1.5rem;
+  bottom: 1.1rem;
+  display: flex;
+  align-items: baseline;
+  gap: .7rem;
+  font-family: 'Reenie Beanie', var(--font-serif);
+  font-size: 4rem;
+  line-height: 1;
+  color: var(--link);
+  pointer-events: none;
+  z-index: 40;
+}
+.game-score span { display: inline-block; }
+.game-score small { font-size: 1.6rem; color: var(--ink-dim); }
+/* bottom right: wides left (three), and the floor filling up (ten) */
+.game-hud {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.4rem;
+  display: grid;
+  justify-items: end;
+  gap: .6rem;
+  pointer-events: none;
+  z-index: 40;
+}
+.game-wides { display: flex; gap: .35rem; }
+.game-wides i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--link);
+  transition: background .2s, transform .2s;
+}
+.game-wides i.is-gone { background: transparent; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink-dim) 60%, transparent); transform: scale(.8); }
+.game-floor { display: flex; gap: 3px; }
+.game-floor i {
+  width: 7px;
+  height: 18px;
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink-dim) 50%, transparent);
+  transition: background .15s;
+}
+.game-floor i.is-on { background: var(--ink-dim); box-shadow: none; }
+.game-hud.is-close .game-floor i.is-on { background: #e5534b; }
+.game-shout {
+  position: fixed;
+  font-family: 'Reenie Beanie', var(--font-serif);
+  font-size: 3.6rem;
+  line-height: 1;
+  color: var(--link);
+  pointer-events: none;
+  z-index: 100002;
+}
+
+/* mid-game, a click asks before it stops the game */
+.game-ask {
+  position: fixed;
+  left: 50%;
+  bottom: 1.6rem;
+  translate: -50% 0;
+  padding: .45rem .85rem;
+  border-radius: 6px;
   background: var(--bg-raised);
-  outline-offset: 3px;
-  transform-origin: 50% 100%;
-  transition: flex-basis .38s cubic-bezier(.3, 0, .15, 1), height .38s cubic-bezier(.3, 0, .15, 1), transform .38s cubic-bezier(.3, 0, .15, 1), filter .3s;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink-dim) 35%, transparent);
+  font-size: .9rem;
+  color: var(--ink);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 100002;
 }
-.spine.is-audio { height: 3.3rem; border-radius: 3px 3px 0 0; }
-.spine img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 8% 50%;
-  transition: object-position .38s;
+
+/* ---------------------------------------------------------------- About: bugs
+   (src/js/bugs.js) Beetles on the screen, splats where they were, and the
+   Trisolarans' takeover: a corrupted signal and YOU / ARE / BUGS. */
+.bugs { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+.bug, .bug-splat { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.bug svg, .bug-splat svg { position: absolute; translate: -50% -50%; overflow: visible; }
+.bug svg { scale: var(--size, 1); }
+.bug { pointer-events: auto; cursor: crosshair; }
+/* a fingertip's worth to hit, not just the beetle */
+.bug::before { content: ''; position: absolute; width: 40px; height: 40px; translate: -50% -50%; border-radius: 50%; }
+.bug-legs, .bug-feelers { fill: none; stroke: color-mix(in srgb, var(--ink) 45%, #4a2e17); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+.bug-feelers { stroke-width: .8; }
+.bug-shell { fill: #7b4a24; stroke: color-mix(in srgb, var(--ink) 30%, #3a2210); stroke-width: .8; }
+.bug-split { stroke: #3a2210; stroke-width: .7; }
+.bug-shine { fill: #e8b77d; opacity: .45; }
+.bug-thorax { fill: #4f2f16; }
+.bug-head { fill: #3a2210; }
+.bug.is-walking .leg-a { animation: bug-step var(--gait, .16s) linear infinite alternate; }
+.bug.is-walking .leg-b { animation: bug-step var(--gait, .16s) linear infinite alternate-reverse; }
+.bug.is-walking .bug-feelers { animation: bug-feel calc(var(--gait, .16s) * 3) ease-in-out infinite alternate; transform-origin: 8px 0; }
+@keyframes bug-step { from { translate: 1.4px 0; } to { translate: -1.4px 0; } }
+@keyframes bug-feel { from { rotate: -6deg; } to { rotate: 6deg; } }
+.splat-goo { fill: #a9b23c; opacity: .7; }
+.splat-legs { fill: none; stroke: color-mix(in srgb, var(--ink) 45%, #4a2e17); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.splat-shell { fill: #6b3f1e; stroke: #3a2210; stroke-width: .6; }
+
+/* the takeover: the page shudders first */
+.is-jolted body { animation: jolt .52s steps(1); }
+@keyframes jolt {
+  0% { translate: -8px 2px; filter: contrast(1.8) hue-rotate(-30deg); }
+  20% { translate: 10px -3px; filter: brightness(1.8) saturate(2); }
+  40% { translate: -4px 0; filter: invert(1); }
+  55% { translate: 6px 1px; filter: hue-rotate(90deg) brightness(.6); }
+  75% { translate: -2px 0; filter: contrast(2); }
+  100% { translate: 0 0; filter: none; }
 }
-/* the curve of a spine: lit down the middle, falling off at the edges */
-.spine::after {
-  content: "";
+.hijack {
+  position: fixed;
+  inset: 0;
+  z-index: 100010;
+  display: grid;
+  place-items: center;
+  background: #000;
+  opacity: 0;
+  cursor: default;
+  overflow: hidden;
+}
+.hijack.is-on { opacity: 1; }
+.hijack canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+/* fine scanlines over everything */
+.hijack::after {
+  content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(0,0,0,.45), rgba(255,255,255,.08) 45%, rgba(0,0,0,.35));
-  transition: opacity .3s;
+  pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, .45) 0 1px, transparent 1px 3px);
+  animation: hijack-flicker .12s steps(2) infinite;
 }
-.spines.is-naming .spine { filter: brightness(.6) saturate(.7); }
-.spines .spine:hover, .spines .spine:focus-visible {
-  flex: 0 0 4.4rem;
-  height: 6.6rem;
-  filter: none;
-  transform: translateY(-.35rem);
-  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, .7);
+@keyframes hijack-flicker { 50% { opacity: .75; } }
+/* the words: blocky white pixels, YOU / ARE / BUGS, each arriving with a jolt */
+.hijack-text { position: relative; width: min(56vw, 62vh); aspect-ratio: 24 / 27; }
+.hijack-text svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hijack-text > svg { fill: #f4f4f4; filter: drop-shadow(0 0 .6vh rgba(255, 255, 255, .35)); }
+.hijack-word { opacity: 0; }
+.has-1 .hijack-word:nth-child(1), .has-2 .hijack-word:nth-child(2), .has-3 .hijack-word:nth-child(3) { opacity: 1; animation: hijack-land .3s steps(1); }
+@keyframes hijack-land {
+  0% { translate: -2px 0; opacity: .4; }
+  33% { translate: 1.5px 0; opacity: 1; }
+  66% { translate: -.5px 0; opacity: .7; }
 }
-.spines .spine.is-audio:hover, .spines .spine.is-audio:focus-visible { height: 4.4rem; }
-.spine:hover img, .spine:focus-visible img { object-position: 50% 50%; }
-.spine:hover::after, .spine:focus-visible::after { opacity: 0; }
+/* colour ghosts, slipping out of line now and then, in slices */
+.hijack-ghost { position: absolute; inset: 0; mix-blend-mode: screen; opacity: .8; }
+.hijack-ghost.is-r svg { fill: #ff2050; }
+.hijack-ghost.is-c svg { fill: #20e0ff; }
+.hijack-ghost.is-r { animation: hijack-slip-r 1.7s steps(1) infinite; }
+.hijack-ghost.is-c { animation: hijack-slip-c 2.3s steps(1) infinite; }
+@keyframes hijack-slip-r {
+  0%, 100% { translate: -.5vh 0; clip-path: inset(0 0 0 0); }
+  12% { translate: -3vh 0; clip-path: inset(18% 0 70% 0); }
+  14% { translate: 2vh 0; clip-path: inset(55% 0 30% 0); }
+  16% { translate: -.5vh 0; clip-path: inset(0 0 0 0); }
+  61% { translate: -4vh 0; clip-path: inset(72% 0 8% 0); }
+  63% { translate: -.5vh 0; clip-path: inset(0 0 0 0); }
+}
+@keyframes hijack-slip-c {
+  0%, 100% { translate: .5vh 0; clip-path: inset(0 0 0 0); }
+  31% { translate: 3.5vh 0; clip-path: inset(38% 0 45% 0); }
+  33% { translate: .5vh 0; clip-path: inset(0 0 0 0); }
+  78% { translate: 2.5vh 0; clip-path: inset(5% 0 80% 0); }
+  79% { translate: -2vh 0; clip-path: inset(84% 0 2% 0); }
+  81% { translate: .5vh 0; clip-path: inset(0 0 0 0); }
+}
+/* and every so often the whole picture tears */
+.hijack.is-said .hijack-text { animation: hijack-tear 2.9s steps(1) infinite; }
+@keyframes hijack-tear {
+  0%, 86%, 100% { translate: 0 0; filter: none; }
+  87% { translate: -1.5vh 0; filter: brightness(1.6); }
+  88% { translate: 1vh .3vh; filter: contrast(1.8); }
+  89% { translate: 0 0; filter: brightness(.5); }
+  90% { translate: 2vh 0; filter: none; }
+  91% { translate: 0 0; }
+}
+/* after a while, how to get out */
+.hijack-hint {
+  position: absolute;
+  bottom: 4vh;
+  left: 0; right: 0;
+  margin: 0;
+  text-align: center;
+  font: .85rem var(--font-mono);
+  letter-spacing: .08em;
+  color: rgba(255, 255, 255, .55);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.hijack.is-hinting .hijack-hint { opacity: 1; }
+/* and off, like an old set: down to a line, a dot, gone */
+.hijack.is-off { animation: crt-off .65s cubic-bezier(.6, 0, .9, .4) forwards; }
+@keyframes crt-off {
+  0% { transform: none; filter: brightness(1); }
+  45% { transform: scale(1, .006); filter: brightness(3); }
+  75% { transform: scale(.02, .006); filter: brightness(4); opacity: 1; }
+  100% { transform: scale(0, 0); opacity: 0; }
+}
 
-.prose .spines-caption {
+/* ---------------------------------------------------------------- About
+   (content/pages/about.html) The asides are scribbled in the margins, left
+   and right, with an arrow back to their line; a couple of photos sit
+   opposite; the before / after has a line to drag across (about.js). The
+   page sits a little above the middle of the screen, like home. */
+body:has(.reader > .about) { display: flex; flex-direction: column; min-height: 100svh; }
+.reader:has(> .about) { flex: 1; display: flex; flex-direction: column; padding-block: 4rem 2rem; }  /* room above for the polaroid */
+/* bigger screens: a clearer gap under the nav, even when the page is too tall to centre */
+@media (min-width: 860px) { .reader:has(> .about) { padding-top: clamp(4rem, 15vh, 9rem); } }
+.reader:has(> .about)::before { content: ""; flex: 2; }
+.reader:has(> .about)::after { content: ""; flex: 3; }
+.reader > .about { width: 100%; }
+/* the intro, larger, like home's */
+.about > p:first-of-type { font-size: 1.3em; line-height: 1.55; }
+
+.about p, .about li { position: relative; }
+.about .note {
+  position: absolute;
+  top: calc(-.2rem + var(--nudge, 0px));
+  left: calc(100% + 1.2rem);
+  width: min(18rem, calc(50vw - 22rem));
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: .2rem 1rem;
-  margin: .6rem 0 0;
-  font-size: .88rem;
-  color: var(--ink-dim);
+  align-items: flex-start;
+  gap: .35rem;
+  rotate: 3deg;
+  transform-origin: left center;
+  font: 2rem/.95 'Reenie Beanie', var(--font-serif);
+  color: var(--ink);
+  pointer-events: none;
 }
-.spines-title { font-style: italic; }
-.spines.is-naming .spines-title { color: var(--ink); font-style: normal; }
+.about > p .note { font-size: 2rem; }  /* not scaled up with the intro */
+/* the arrow: a hand-drawn curl back towards the line */
+.about .note::before {
+  content: '';
+  flex: none;
+  width: 2.8rem;
+  height: 1.35rem;
+  margin-top: .45rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 22'%3E%3Cg fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M44 4 C34 2 22 4 14 11 C10 14 7 16 3 17'/%3E%3Cpath d='M8 11.5 L3 17 L10 18.5'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 22'%3E%3Cg fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M44 4 C34 2 22 4 14 11 C10 14 7 16 3 17'/%3E%3Cpath d='M8 11.5 L3 17 L10 18.5'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+.about .note.is-left { left: auto; right: calc(100% + 1.2rem); flex-direction: row-reverse; text-align: right; transform-origin: right center; rotate: -3deg; }
+.about li .note.is-left { right: calc(100% + 2.6rem); }  /* clear of the bullet */
+.about .note.is-left::before { scale: -1 1; }
+/* or under its line, like a P.S., the arrow pointing back up at it */
+.about .note.is-under { position: static; width: auto; margin: 1.8rem 0 0 3rem; flex-direction: column; align-items: flex-start; gap: 0; rotate: -2deg; transform-origin: left top; }
+.about .note.is-under::before { rotate: 75deg; margin: 0 0 .5rem; }
 
-@media (max-width: 34rem) {
-  .prose .spines { margin-left: 0; }
-  .spines-row { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+/* a photo with a scribbled caption under it */
+.about .snap {
+  position: absolute;
+  top: -3.2rem;
+  left: calc(100% + 2.2rem);
+  width: 8.8rem;
+  display: grid;
+  justify-items: center;
+  rotate: 3deg;
+  /* a polaroid: white card, deep bottom edge to write on */
+  padding: .45rem .45rem 0;
+  background: #fbfaf6;
+  border-radius: 2px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .22), 0 1px 3px rgba(0, 0, 0, .18);
 }
-@media (prefers-reduced-motion: reduce) {
-  .spine, .spine img { transition: none; }
+.about .snap.is-left { left: auto; right: calc(100% + 2.4rem); rotate: -3deg; }
+.about .snap img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 40%; }
+/* caption tucked up close under the photo */
+.about .snap > span { padding: .35rem 0 .55rem; font: 1.6rem/.9 'Reenie Beanie', var(--font-serif); color: #2a2622; text-align: center; rotate: -1.5deg; }
+
+/* before / after: hangs inside its note, under the scribble, which runs
+   just over its top edge; drag the line across (about.js) */
+.about .note:has(.before-after) { display: grid; grid-template-columns: auto 1fr; column-gap: .35rem; }
+.about .before-after {
+  grid-column: 2;
+  position: relative;
+  z-index: -1;  /* under the handwriting */
+  width: 10.5rem;
+  margin: -1.15rem 0 0 -.4rem;
+  display: grid;
+  rotate: -5deg;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .28), 0 1px 3px rgba(0, 0, 0, .2);
+  touch-action: none;
+  pointer-events: auto;
+}
+.about .before-after img { grid-area: 1 / 1; display: block; width: 100%; height: auto; pointer-events: none; user-select: none; }
+.about .before-after .before { display: none; }
+.about .before-after.is-ready .before { display: block; clip-path: inset(0 calc(100% - var(--x, 50%)) 0 0); }
+.about .before-after-line {
+  grid-area: 1 / 1;
+  position: relative;
+  justify-self: start;
+  width: 2px;
+  margin-left: calc(var(--x, 50%) - 1px);
+  background: #fff;
+  box-shadow: 0 0 4px rgba(0, 0, 0, .5);
+  pointer-events: none;
+}
+.about .before-after-line::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 14px; height: 14px;
+  translate: calc(-50% + 1px) -50%;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+}
+.about .before-after input { grid-area: 1 / 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+
+/* narrower screens: the text column gives up some width so the margins stay
+   wide enough to write in, and the notes and photos get smaller */
+@media (max-width: 1100px) {
+  .reader > .about { --col: min(40rem, 100vw - 23rem); max-width: var(--col); }
+  .about .note { width: min(11rem, calc((100vw - var(--col)) / 2 - 2.4rem)); font-size: 1.5rem; left: calc(100% + .8rem); }
+  .about > p .note { font-size: 1.5rem; }
+  .about .note.is-left { left: auto; right: calc(100% + .8rem); }
+  .about li .note.is-left { right: calc(100% + 2rem); }
+  .about .note.is-under { width: auto; margin: 1.2rem 0 0 2rem; }
+  .about .note::before { width: 2rem; height: 1rem; margin-top: .3rem; }
+  .about .snap { width: 6.4rem; top: -2rem; left: calc(100% + 1.4rem); padding: .35rem .35rem 0; }
+  .about .snap.is-left { left: auto; right: calc(100% + 1.4rem); }
+  .about .snap > span { font-size: 1.2rem; padding: .25rem 0 .4rem; }
+  .about .before-after { width: 6rem; margin-top: -.8rem; }
+}
+/* phones and tablets held upright: no margins to write in, so no notes or
+   photos; just the text */
+@media (max-width: 859px) {
+  .reader > .about { max-width: 40rem; }
+  .about .note, .about .note:has(.before-after), .about .snap { display: none; }
+}
+
+/* a little hand-drawn Vietnam flag, next to Saigon */
+.flag-vn {
+  display: inline-block;
+  width: 1.15em;
+  height: .78em;
+  margin: 0 .05em 0 .28em;
+  vertical-align: -.02em;
+  rotate: -5deg;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M1.6 2.3 C8 1.3 20 2.7 28.5 1.7 C29.1 7 28.1 13 28.8 18.3 C20 19 9 17.7 1.3 18.7 C1.9 13 0.8 7 1.6 2.3Z' fill='%23da251d' stroke='%23741612' stroke-width='.9' stroke-linejoin='round'/%3E%3Cpath d='M15.1 4.5 L16.3 8.3 L20.2 8.2 L17.1 10.6 L18.3 14.4 L15 12.2 L11.8 14.5 L12.9 10.7 L9.8 8.4 L13.8 8.2Z' fill='%23ffcd00' stroke='%23e0a800' stroke-width='.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }

@@ -60,7 +60,7 @@
     const m = await site();
     const dirs = {
       '': '/', '~': '/', '..': '/', '/': '/', home: '/',
-      blog: '/blog/', about: '/about/', contact: '/contact/', reading: m.readingUrl, stats: '/reading/stats',
+      blog: '/blog/', about: '/about/', contact: '/contact/', reading: m.readingUrl, stats: '/reading/#wrapped',
     };
     const t = (target || '').trim().replace(/^~?\//, '').replace(/\/$/, '').replace(/\.md$/, '').toLowerCase();
     if (t in dirs) return { href: dirs[t], label: t || '~' };

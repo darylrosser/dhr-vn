@@ -143,8 +143,7 @@ export async function createWorld({ kind, place, surface, reducedMotion, onStatu
   ui.className = 'world-ui';
   ui.innerHTML = `
     <button type="button" class="world-leave world-back" data-act="back">${BACK_SVG}<span>Put it down</span></button>
-    <button type="button" class="world-leave" data-act="jackin">${JACK_SVG}<span>Jack in</span></button>
-    <p class="world-hint"><span class="world-hint-keys">Drag to look · click things to use them · Esc jacks back in</span><span class="world-hint-touch">Drag to look · tap things to use them</span></p>`;
+    <button type="button" class="world-leave" data-act="jackin">${JACK_SVG}<span>Jack in</span></button>`;
   ui.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (b && b.dataset.act === 'back') back();

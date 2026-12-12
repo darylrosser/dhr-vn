@@ -61,9 +61,13 @@ Notes for the build:
 
 1. **Every page is a normal HTML page first.** Search engines, screen readers, slow phones and
    data-saver users get the plain site. Nothing below may break that.
-2. **The world loads in the background** only after the page is usable, only on capable devices.
-   The jack-out control doubles as the loading status.
-3. **Going into the screen is always jacking in.** Click the monitor, or a thing that opens a
+2. **Nothing of the world loads until it's asked for.** Esc twice opens the exit menu ("Jack
+   out?"), and only then do three.js and the room start loading (a head start while you choose).
+   Unplug before it's in and the page glitches with a readout until it is. Computers only (a mouse and keyboard, 720px+ wide), as
+   before (`capable()` in uplink.js); typing in a field or an open dialog keeps Esc for itself.
+3. **Going into the screen is always jacking in.** (For now the computer is the only way: the
+   TVs, board, books and phone don't link anywhere, `ROOM_LINKS` in warehouse.js, and there's no
+   hint line.) Click the monitor, or a thing that opens a
    page (the TV wall → blog, the evidence board → about): you sit down, the arm plugs you in,
    the page comes up on the monitor and you dive into it (the page you came from without a
    reload; any other loads for real). Out in the room the monitor runs a screensaver: JACK IN
@@ -109,9 +113,10 @@ the robot arm `src/js/arm.js`.
 ### What exists and must keep working
 
 - Every page is plain HTML first (terminal home, reader pages, `/reading/` shelf app).
-- `src/js/uplink.js` (every page): capability check, background load of `world.js`, the ways
-  out of a page: corner **✕** (`[data-jack]`, with an uplink LED) and the **bezel edge**
-  (`[data-jack-edge]`, hover peeks at a render of the page's place via `--world-peek`).
+- `src/js/uplink.js` (every page): capability check, and the way out of a page: **Esc, Esc** →
+  the exit menu, which starts loading `world.js`; Unplug glitches the page until the room is in
+  (`html.uplink-waiting`, `.jack-status`). The old corner ✕ (`[data-jack]`) and bezel-edge peek
+  (`watchEdges`, `--world-peek`) are still in the code but not switched on.
 - `src/js/world.js` → `createWorld({ kind, place, surface, … })`, three kinds of origin:
   `terminal` (live DOM onto the desk monitor via CSS3D), `reader` (the page's `<main>` onto
   the monitor the same way), `app` (the `/reading/` shelf fades; you're looking at the books).

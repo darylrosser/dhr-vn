@@ -77,8 +77,7 @@ export function bookMatchesGenreFilter(bookData, filterKey) {
   return genres.indexOf(target) !== -1;
 }
 
-export function updateGenreFilterLabels(year = CURRENT_YEAR) {
-  const nav = document.getElementById('shelf-genre-filter');
+export function updateGenreFilterLabels(year = CURRENT_YEAR, nav = document.getElementById('shelf-genre-filter')) {
   if (!nav) return;
   const books = booksForYear(year, 'oldest');
   nav.querySelectorAll('.shelf-chip-btn[data-genre]').forEach(btn => {
@@ -89,14 +88,22 @@ export function updateGenreFilterLabels(year = CURRENT_YEAR) {
   });
 }
 
-export function setBookCounter(books, year = CURRENT_YEAR) {
+export function setBookCounter(books, year = CURRENT_YEAR, el = document.getElementById('book-counter')) {
+  if (!el) return;
+  const thisYear = new Date().getFullYear();
+  // a year that hasn't started yet (shown early as an empty case)
+  if (year > thisYear || (!books.length && year === thisYear)) {
+    el.innerHTML = '<span class="counter-long">nothing here yet</span><span class="counter-short">nothing here yet</span>';
+    return;
+  }
+  const soFar = year >= thisYear ? ' so far' : '';
   const readCount = books.filter(b => b.type !== 'audio').length;
   const listenedCount = books.filter(b => b.type === 'audio').length;
   const total = books.length;
   const bookWord = total === 1 ? 'book' : 'books';
   // long version for desktop, a short one that fits small phones on one line
-  document.getElementById('book-counter').innerHTML =
-    '<span class="counter-long">' + total + ' ' + bookWord + ' read so far in ' + year + ' (' + readCount + ' print, ' + listenedCount + ' audio)</span>' +
+  el.innerHTML =
+    '<span class="counter-long">' + total + ' ' + bookWord + ' read' + soFar + ' in ' + year + ' (' + readCount + ' print, ' + listenedCount + ' audio)</span>' +
     '<span class="counter-short">' + total + ' ' + bookWord + ' · ' + readCount + ' print · ' + listenedCount + ' audio</span>';
 }
 

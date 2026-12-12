@@ -4,3 +4,6 @@ node_modules/
 Thumbs.db
 *.psd
 /the-archive
+
+# post drafts, mockups and screenshots: kept on the dev Mac, not in git
+drafts/

@@ -7,10 +7,10 @@
 // with a JSON front-matter comment. Templates are the functions below.
 
 import fs from 'node:fs';
+import vm from 'node:vm';
 import path from 'node:path';
 import http from 'node:http';
 import crypto from 'node:crypto';
-import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -50,7 +50,7 @@ const fmtDate = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB'
 let assetVersion = '';
 const asset = (p) => `/assets/${p}?v=${assetVersion}`;
 
-// My name in the header is the way home, so home is only in the footer's list.
+// My name in the header ("dhr") is the way home, so home isn't in the list.
 const NAV = [
   { key: 'blog', href: '/blog/', label: 'Writing' },
   { key: 'reading', href: SITE.readingUrl, label: 'Reading' },
@@ -60,10 +60,15 @@ const NAV = [
 
 // Lora for everything you read; JetBrains Mono for code; Share Tech Mono / VT323
 // for the workshop's screens, the About case file and the footer band.
-const FONTS = '<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;1,400&family=Share+Tech+Mono&family=VT323&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">';
+const FONTS = '<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;1,400&family=Share+Tech+Mono&family=VT323&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Reenie+Beanie&display=swap" rel="stylesheet">';
 
-// Inline so the saved theme applies before first paint (no flash).
-const THEME_SNIPPET = `<script>try{var t=localStorage.getItem('dhr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>`;
+// Light ("paper") unless you've pressed D for dark (nav.js), which is
+// remembered. The old footer switch's setting (dhr-theme) is forgotten. And the
+// header's "dhr" writes itself in on the first page of a visit, not on every
+// page. Inline, so it's all done before first paint.
+// Also measures the scrollbar (--sbw, 0 where scrollbars float over the page):
+// home has no scrollbar strip, so it pads by that much to line up with the rest.
+const THEME_SNIPPET = `<script>try{var r=document.documentElement,d=document.createElement('div');d.style.cssText='position:absolute;top:-99px;width:60px;height:60px;overflow:scroll';r.appendChild(d);r.style.setProperty('--sbw',d.offsetWidth-d.clientWidth+'px');d.remove();localStorage.removeItem('dhr-theme');document.documentElement.dataset.theme=localStorage.getItem('dhr-look')||'paper';if(!sessionStorage.getItem('dhr-signed')){document.documentElement.classList.add('sign-in');sessionStorage.setItem('dhr-signed','1')}}catch(e){}</script>`;
 
 // three.js for world mode, pinned. Only the home page loads it, and only on demand.
 const THREE_VERSION = '0.170.0';
@@ -83,8 +88,15 @@ const BEZEL = `<div class="bezel" aria-hidden="true">
   <div class="bezel-edge" data-edge="left" data-jack-edge></div>
 </div>`;
 
+// World mode (the warehouse: the bezel round the screen's edge, uplink.js,
+// world.js, the Blender scene). On, but nothing of it loads until you ask for
+// the way out: Esc twice (uplink.js). The bezel round the screen's edge is not
+// used any more.
+const WORLD = true;
+
 // `place` = where the page lives in the warehouse (world.js PLACES); none = no world mode.
 function head({ title, description, canonical, kind, place = '' }) {
+  if (!WORLD) place = '';
   // the homepage is just my name (search results already show the domain);
   // every other page is '<page> | dhr.vn'
   const fullTitle = title ? `${title} | ${SITE.name}` : 'Daryl Rosser';
@@ -101,64 +113,53 @@ function head({ title, description, canonical, kind, place = '' }) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 ${FONTS}
 ${THEME_SNIPPET}
-${IMPORT_MAP}
+${place ? `${IMPORT_MAP}
 <script>window.__dhrAssets = ${JSON.stringify({ world: asset('js/world.js') })};</script>
-<link rel="stylesheet" href="${asset('css/base.css')}">
-<link rel="stylesheet" href="${asset('css/reader.css')}">
-<link rel="stylesheet" href="${asset('css/world.css')}">
+` : ''}<link rel="stylesheet" href="${asset('css/base.css')}">
+<link rel="stylesheet" href="${asset('css/reader.css')}">${place ? `
+<link rel="stylesheet" href="${asset('css/world.css')}">` : ''}
 </head>`;
 }
 
-// The site's top bar: my name (home) and the nav. Light / dark follows the
-// browser; the switch to override it is in the footer.
+// The site's top bar: "dhr" (home) on the left, the nav on the right, plain
+// words. Each one's first letter works as a key (W, R, A, C; H for home;
+// nav.js), though no key is shown. D flips light / dark (nav.js too).
 // Used by every reader page and injected into the reading shelf (shelfChrome).
+// The hoverboard: it hovers under whichever item you're on ("dhr" at home),
+// and flies over to the next one when you go somewhere else (hoverboard.js).
+const BOARD = `<span class="bar-board" aria-hidden="true"><svg viewBox="0 0 100 34" width="78" height="27"><defs><clipPath id="bar-board-top"><path d="M14 12 Q8 11.8 5 6 Q4.4 4.4 6.4 4.8 Q9.5 6 15 6 L86 6 Q95 6 95 9 Q95 12 86 12 Z"/></clipPath></defs><ellipse class="board-shadow" cx="50" cy="31.5" rx="32" ry="1.8"/><g class="board-float"><g transform="rotate(-2 50 12)"><ellipse class="board-glow" cx="30" cy="21.5" rx="10" ry="3.2"/><ellipse class="board-glow" cx="70" cy="21.5" rx="10" ry="3.2"/><ellipse class="board-pad" cx="30" cy="16.8" rx="9" ry="2.4"/><ellipse class="board-pad" cx="70" cy="16.8" rx="9" ry="2.4"/><ellipse class="board-pad-in" cx="30" cy="17.6" rx="5.5" ry="1.1"/><ellipse class="board-pad-in" cx="70" cy="17.6" rx="5.5" ry="1.1"/><path class="board-rail" d="M5 6 Q8 11.8 14 12 L86 12 Q95 12 95 9 L95 12.6 Q95 15.6 86 15.6 L14 15.6 Q8 15.4 5 9.6 Z"/><path class="board-stripe board-stripe-g" d="M7 9.6 Q9.5 13.4 15 13.6 L86 13.6 Q93 13.6 94.4 11.6"/><path class="board-stripe board-stripe-y" d="M17 14.8 L84 14.8"/><path class="board-deck" d="M14 12 Q8 11.8 5 6 Q4.4 4.4 6.4 4.8 Q9.5 6 15 6 L86 6 Q95 6 95 9 Q95 12 86 12 Z"/><g clip-path="url(#bar-board-top)"><path class="board-zig" d="M8 11 L16 6.8 L24 11.2 L32 6.8 L40 11.2 L48 6.8 L56 11.2 L64 6.8 L72 11.2 L80 6.8 L88 11.2 L96 6.8"/><path class="board-zag" d="M8 12.8 L16 8.4 L24 12.8 L32 8.4 L40 12.8 L48 8.4 L56 12.8 L64 8.4 L72 12.8 L80 8.4 L88 12.8 L96 8.4"/><g class="board-dots"><circle cx="17" cy="10.2" r=".55"/><circle cx="21" cy="8" r=".55"/><circle cx="47" cy="10.4" r=".55"/><circle cx="51" cy="8.2" r=".55"/><circle cx="77" cy="10" r=".55"/><circle cx="81" cy="7.8" r=".55"/><circle cx="89" cy="9.4" r=".55"/></g><path class="board-shine" d="M18 6.9 L32 6.9"/></g><path class="board-edge" d="M14 12 Q8 11.8 5 6 Q4.4 4.4 6.4 4.8 Q9.5 6 15 6 L86 6 Q95 6 95 9 Q95 12 86 12 Z"/></g></g></svg></span>`;
+
 function siteBar({ active, skipTo = '#main' }) {
-  const nav = NAV.map((n) => `<a href="${n.href}"${n.key === active ? ' aria-current="page"' : ''}>${n.label}</a>`).join('');
+  const nav = NAV.map((n) => {
+    const k = n.label[0];
+    return `<a href="${n.href}" data-key="${k.toLowerCase()}" aria-keyshortcuts="${k}"${n.key === active ? ' aria-current="page"' : ''}>${n.label}${n.key === active ? BOARD : ''}</a>`;
+  }).join('');
   return `<a class="skip-link" href="${skipTo}">Skip to content</a>
 <header class="bar">
   <div class="bar-inner">
-    <a class="bar-name" href="/"${active === 'home' ? ' aria-current="page"' : ''}>${SITE.name}</a>
+    <a class="bar-name" href="/"${active === 'home' ? ' aria-current="page"' : ''} aria-label="${SITE.name}, home" data-key="h" aria-keyshortcuts="H"><span class="bar-sig" aria-hidden="true">dhr</span>${active === 'home' ? BOARD : ''}</a>
     <nav class="bar-nav" aria-label="Main">${nav}</nav>
   </div>
 </header>`;
 }
 
 function readerShell({ title, description, canonical, active, body, place = '', scripts = '' }) {
+  if (!WORLD) place = '';
   return `${head({ title, description, canonical, kind: 'reader', place })}
 <body>
-${place ? BEZEL : ''}
 ${siteBar({ active })}
 <main id="main" class="reader">
 ${body}
 </main>
-${footer()}
-<script src="${asset('js/theme.js')}" defer></script>
+<script src="${asset('js/nav.js')}" defer></script>
+<script src="${asset('js/hoverboard.js')}" defer></script>${place ? `
 <script src="${asset('js/eye.js')}" defer></script>
-<script src="${asset('js/uplink.js')}" defer></script>
+<script src="${asset('js/uplink.js')}" defer></script>` : ''}
 ${scripts}</body>
 </html>
 `;
 }
 
-function footer() {
-  return `<footer class="foot">
-  <div class="foot-marquee" aria-hidden="true"><div class="foot-marquee-track">${'<span>YOU ARE BUGS.</span>'.repeat(16)}</div></div>
-  <div class="foot-inner">
-    <nav class="foot-nav" aria-label="Footer"><a href="/">Home</a>${NAV.map((n) => `<a href="${n.href}">${n.label}</a>`).join('')}</nav>
-    <p class="foot-meta">© ${new Date().getFullYear()} Daryl Rosser, Saigon</p>
-    <div class="foot-switches">
-      <button type="button" class="theme-toggle"><span class="theme-toggle-icon" aria-hidden="true"></span><span class="theme-toggle-label">Light / dark</span></button>
-      <button type="button" class="foot-jack" data-jack hidden>Step into the workshop<span class="jack-state visually-hidden"></span></button>
-    </div>
-    <div class="foot-badges">
-      <img src="/images/badges/aol-sucks.gif" alt="AOL Sucks" width="88" height="31">
-      <img src="/images/badges/mac-made.gif" alt="Made on a Mac" width="88" height="31">
-      <img src="/images/badges/valid-xhtml.gif" alt="Valid XHTML" width="88" height="31">
-      <img src="/images/badges/claude-powered.gif" alt="Claude Powered" width="88" height="31">
-    </div>
-  </div>
-</footer>`;
-}
 
 // Blade Runner-style case file shown above a page's prose (front-matter `dossier`).
 function dossierPanel(d) {
@@ -188,10 +189,15 @@ function pageView(page) {
     canonical: `/${page.slug}/`,
     active: page.nav,
     place: page.slug,
+    // About has bugs (src/js/bugs.js) and a before / after slider (about.js);
+    // Contact sends its postcard without leaving the page (contact.js)
+    scripts: page.slug === 'about' ? `<script src="${asset('js/about.js')}" defer></script>
+<script src="${asset('js/bugs.js')}" defer></script>`
+      : page.slug === 'contact' ? `<script src="${asset('js/contact.js')}" defer></script>` : '',
     body: `${page.dossier ? dossierPanel(page.dossier) : ''}
-<article class="prose">
+<article class="prose${page.class ? ` ${page.class}` : ''}">
   ${page.dossier ? `<p class="kicker">${esc(page.dossier.statement)}</p>` : ''}
-  <h1 style="view-transition-name:t-${page.slug}">${page.title}</h1>
+  ${page.hideTitle ? `<h1 class="visually-hidden">${page.title}</h1>` : `<h1 style="view-transition-name:t-${page.slug}">${page.title}</h1>`}
   ${page.body}
 </article>`,
   });
@@ -206,8 +212,8 @@ function postView(post) {
     place: 'blog',
     scripts: post.body.includes('<video') ? `<script src="${asset('js/post-video.js')}" defer></script>` : '',
     body: `<article class="prose">
-  <p class="kicker"><time datetime="${post.date}">${fmtDate(post.date)}</time> <span class="kicker-dim">·</span> ${readMinutes(post.body)} min read</p>
   <h1 style="view-transition-name:t-${post.slug}">${post.title}</h1>
+  <p class="kicker post-meta"><time datetime="${post.date}">${fmtDate(post.date)}</time> <span class="kicker-dim">·</span> ${readMinutes(post.body)} min read</p>
   ${post.body}
   <p class="post-end"><a href="/blog/">← All writing</a></p>
 </article>`,
@@ -229,40 +235,9 @@ function contentsRow({ no, href, title, value = '', sub = '', peek = '', vt = ''
     </a></li>`;
 }
 
-const monthYear = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-const dayMonth = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
 function postPeek(p) {
   return p.cover ? ` data-peek-img="${p.cover}" data-peek-caption="${esc(stripTags(p.title))}"` : '';
-}
-
-// The shelf's data (public/reading/data.js), read at build time.
-function shelfStats() {
-  const ctx = { window: {} };
-  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'public/reading/data.js'), 'utf8'), ctx);
-  const all = (ctx.window.booksData || []).filter((b) => b.readDate).sort((a, b) => b.readDate.localeCompare(a.readDate));
-  const year = all.length ? all[0].readDate.slice(0, 4) : '';
-  const thisYear = all.filter((b) => b.readDate.startsWith(year));
-  const thumb = (b) => {
-    const name = b.cover || b.isbn;
-    if (!name) return null;
-    return fs.existsSync(path.join(ROOT, 'public/reading/covers/thumbs', `${name}.webp`))
-      ? `/reading/covers/thumbs/${name}.webp` : `/reading/covers/${name}.jpg`;
-  };
-  return {
-    year,
-    count: thisYear.length,
-    print: thisYear.filter((b) => b.type !== 'audio').length,
-    audio: thisYear.filter((b) => b.type === 'audio').length,
-    latest: all[0],
-    lastDate: all[0]?.readDate,
-    // This year's books, oldest first, as spines for the homepage shelf.
-    spines: thisYear.slice().reverse().map((b) => ({
-      id: String(b.id), title: b.title, author: b.author || '', src: thumb(b), audio: b.type === 'audio',
-      pages: b.numberOfPages || 0, month: monthYear(b.readDate).split(' ')[0],
-    })),
-    covers: all.slice(0, 3).map((b) => ({ src: thumb(b), audio: b.type === 'audio' })).filter((c) => c.src),
-  };
 }
 
 function blogIndexView(posts) {
@@ -283,7 +258,6 @@ function blogIndexView(posts) {
     place: 'blog',
     scripts: `<script src="${asset('js/peek.js')}" defer></script>`,
     body: `<section class="prose">
-  <p class="kicker">${posts.length} ${posts.length === 1 ? 'post' : 'posts'}, newest first</p>
   <h1>Writing</h1>
   <ol class="toc toc-writing">
     ${rows}
@@ -294,88 +268,44 @@ function blogIndexView(posts) {
 
 // ---------------------------------------------------------------- home
 
-function homeView(posts, pages) {
-  const shelf = shelfStats();
-  const page = Object.fromEntries(pages.map((p) => [p.slug, p]));
-  let n = 0;
-  const writing = posts.map((p) => contentsRow({
-    no: ++n,
-    href: `/blog/${p.slug}/`,
-    title: p.title,
-    value: `${readMinutes(p.body)} min`,
-    sub: monthYear(p.date),
-    peek: postPeek(p),
-    vt: `t-${p.slug}`,
-  })).join('\n      ');
-  const covers = shelf.covers.map((c) => `${c.src}${c.audio ? '#audio' : ''}`).join(',');
-  const reading = [
-    contentsRow({
-      no: ++n,
-      href: SITE.readingUrl,
-      title: 'The bookshelf',
-      value: `${shelf.count} books`,
-      sub: `Everything I've read in ${shelf.year}, with a note on each`,
-      peek: ` data-peek-covers="${covers}" data-peek-caption="Latest: ${esc(shelf.latest.title)}, ${esc(shelf.latest.author)}"`,
-    }),
-    contentsRow({ no: ++n, href: '/reading/stats', title: 'Reading stats', value: `${shelf.print} print · ${shelf.audio} audio` }),
-  ].join('\n      ');
-  const me = [
-    contentsRow({ no: ++n, href: '/about/', title: 'About', value: page.about?.contents || '', vt: 't-about' }),
-    contentsRow({ no: ++n, href: '/contact/', title: 'Get in touch', value: page.contact?.contents || '', vt: 't-contact' }),
-  ].join('\n      ');
-  const businesses = [
-    ['https://logeix.com', 'Logeix', 'SEO for Shopify stores'],
-    ['https://rossercopper.com', 'Rosser &amp; Copper', 'plumbers and HVAC'],
-    ['https://blindstyle.co.uk', 'Blindstyle', 'window blinds'],
-  ].map(([href, title, value]) => contentsRow({ no: ++n, href, title, value })).join('\n      ');
-  // The year's books standing on a shelf: a slice of each cover as its spine,
-  // taller for longer books. Hover pulls one out; click opens it on the shelf.
-  const spines = shelf.spines.map((b) => {
-    const h = b.audio ? 0.35 : Math.min(1, Math.max(0, ((b.pages || 300) - 120) / 480));
-    const label = `${esc(b.title)}${b.author ? `, ${esc(b.author)}` : ''}`;
-    return `<a class="spine${b.audio ? ' is-audio' : ''}" href="${SITE.readingUrl}#book-${encodeURIComponent(b.id)}" style="--h:${h.toFixed(2)}" data-book="${esc(b.id)}" data-caption="${label}" data-when="${b.month}${b.audio ? ' · audio' : ''}" aria-label="${label}">${b.src ? `<img src="${b.src}" alt="" loading="lazy" decoding="async">` : ''}</a>`;
-  }).join('');
-  const updated = [posts[0]?.date, shelf.lastDate].filter(Boolean).sort().at(-1);
+// The homepage's pile of books: every book on the shelf with a cover, newest
+// read first (public/reading/data.js, read on every build, so new reads join
+// on their own), written to home-pile.json. favourites.js lays my latest reads
+// along the foot of the page, as many as fit, the same way every visit.
+function shelfBooks() {
+  const ctx = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'public/reading/data.js'), 'utf8'), ctx);
+  const cover = (b) => {
+    const name = b.cover || b.isbn;
+    if (!name) return null;
+    return fs.existsSync(path.join(ROOT, 'public/reading/covers/thumbs', `${name}.webp`))
+      ? `/reading/covers/thumbs/${name}.webp` : `/reading/covers/${name}.jpg`;
+  };
+  return (ctx.window.booksData || [])
+    .filter((b) => cover(b))
+    .sort((a, b) => (b.readDate || '').localeCompare(a.readDate || ''))
+    .map((b) => ({
+      title: b.title, author: b.author || '', rating: b.rating || null, review: b.review || '',
+      audio: b.type === 'audio', cover: cover(b), favourite: b.favourite, readDate: b.readDate || '', pages: b.numberOfPages || 0,
+      read: b.readDate ? new Date(`${b.readDate}T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '',
+    }));
+}
+const forPile = ({ favourite, readDate, ...b }) => b;
 
+function homeView() {
   return readerShell({
     title: '',
     description: 'Daryl Rosser: marketing, digital business, and the occasional ramble. Based in Saigon.',
     canonical: '/',
     active: 'home',
     place: 'home',
-    scripts: `<script src="${asset('js/peek.js')}" defer></script>
-<script src="${asset('js/spines.js')}" defer></script>`,
+    scripts: `<script src="${asset('js/favourites.js')}" defer></script>`,
     body: `<article class="prose home">
   <section class="home-intro">
-  <p>My name is Daryl. I live in Saigon, which is in Vietnam, which is on Earth, which is in the Milky Way. Which is also a chocolate bar. And choco stars. Man, I miss those things.</p>
   <p>I run a marketing agency that occasionally convinces businesses to give us money<sup><a href="#fn1" id="ref1">1</a></sup> in exchange for making them slightly more money. I also write an inordinate amount of code, though "write" is perhaps generous when it's mostly insulting AI agents until they get it right.<sup><a href="#fn2" id="ref2">2</a></sup></p>
-  <p>I read a fair bit. Print books, audiobooks, eBooks. <mark>Too many books</mark>, if you ask my wife, who has requested I stop buying books until I finish the ones currently occupying three bookshelves, two nightstands, and what used to be the dining room table.</p>
+  <p>I read a fair bit. Print books, audiobooks, eBooks. <mark><a class="pile-toggle" href="${SITE.readingUrl}">Too many books</a></mark>, if you ask my wife, who has requested I stop buying books until I finish the ones currently occupying three bookshelves, two nightstands, and what used to be the dining room table.</p>
   <p>This is where I write about some of this, and occasionally other things that seem important at 2am.</p>
   </section>
-
-  <nav class="contents" aria-labelledby="contents-h">
-    <header class="contents-head"><h2 id="contents-h">Contents</h2>${updated ? `<span>Updated ${dayMonth(updated)}</span>` : ''}</header>
-    <p class="toc-part">Writing</p>
-    <ol class="toc">
-      ${writing}
-    </ol>
-    <p class="toc-part">Reading</p>
-    <ol class="toc">
-      ${reading}
-    </ol>
-    <figure class="spines">
-      <div class="spines-row">${spines}</div>
-      <figcaption class="spines-caption" aria-live="polite"><span class="spines-title">${shelf.count} books so far in ${shelf.year}</span> <span class="spines-when">January on the left, ${dayMonth(shelf.lastDate)} on the right</span></figcaption>
-    </figure>
-    <p class="toc-part">Me</p>
-    <ol class="toc">
-      ${me}
-    </ol>
-    <p class="toc-part">Businesses</p>
-    <ol class="toc">
-      ${businesses}
-    </ol>
-  </nav>
 
   <section class="footnotes" aria-label="Footnotes">
     <ol>
@@ -406,19 +336,18 @@ function notFoundView() {
 // public/reading is hand-written HTML (copied as is). These placeholders in it
 // get the site's shared pieces, so the shelf has the same header, theme and
 // assets as every other page:
-//   <!-- site:head -->     fonts, saved theme, import map (world mode), shared CSS
+//   <!-- site:head -->     fonts, import map (world mode), shared CSS
 //   <!-- site:bar -->      the top bar (siteBar)
-//   <!-- site:scripts -->  theme toggle (+ world mode on pages that have a place)
+//   <!-- site:scripts -->  nav keys, the hoverboard (+ world mode on pages that have a place)
 const SHELF_PAGES = [
-  { file: 'reading/index.html', place: 'reading', skipTo: '#book-grid' },
-  { file: 'reading/stats.html', place: 'reading', skipTo: '#stats-main' },
+  { file: 'reading/index.html', place: 'reading', skipTo: '#shelves' },
 ];
 
 // The shelf's own files are linked by plain names (style.css, data.js…), and
 // Cloudflare tells browsers to keep static files for hours. So, like /assets,
 // they get ?v=<hash of their contents>: a deploy changes the URL, nobody gets
 // a new page with an old stylesheet.
-const SHELF_FILES = ['style.css', 'data.js', 'grid.js', 'books.js', 'stats.js'];
+const SHELF_FILES = ['style.css', 'data.js', 'grid.js', 'books.js', 'wrapped.js'];
 
 function shelfVersion() {
   const h = crypto.createHash('sha1');
@@ -428,16 +357,22 @@ function shelfVersion() {
 
 function shelfChrome() {
   const v = shelfVersion();
-  // grid.js imports books.js: version that URL too, or it could stay cached
-  const gridFile = path.join(DIST, 'reading/grid.js');
-  const grid = fs.readFileSync(gridFile, 'utf8');
-  if (!grid.includes("from './books.js'")) throw new Error("reading/grid.js no longer imports './books.js'");
-  fs.writeFileSync(gridFile, grid.replace("from './books.js'", `from './books.js?v=${v}'`));
+  // grid.js and wrapped.js import books.js: version that URL too, or it could stay cached
+  for (const name of ['grid.js', 'wrapped.js']) {
+    const file = path.join(DIST, 'reading', name);
+    const js = fs.readFileSync(file, 'utf8');
+    if (!js.includes("from './books.js'")) throw new Error(`reading/${name} no longer imports './books.js'`);
+    fs.writeFileSync(file, js.replace("from './books.js'", `from './books.js?v=${v}'`));
+  }
 
-  for (const page of SHELF_PAGES) {
+  for (const shelfPage of SHELF_PAGES) {
+    const page = { ...shelfPage, place: WORLD && shelfPage.place };
     const file = path.join(DIST, page.file);
     let html = fs.readFileSync(file, 'utf8');
-    html = html.replace(/(href|src)="(style\.css|data\.js|grid\.js|stats\.js)"/g, `$1="$2?v=${v}"`);
+    html = html.replace(/(href|src)="(style\.css|data\.js|grid\.js|wrapped\.js)"/g, `$1="$2?v=${v}"`);
+    // no bezel (the way out is Esc, Esc now: uplink.js); no place without world mode
+    html = html.replace(/<div class="bezel"[\s\S]*?<\/div>\n<\/div>\n/, '');
+    if (!WORLD) html = html.replace(/ data-place="[^"]*"/, '');
     const headBits = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 ${FONTS}
@@ -448,7 +383,8 @@ ${page.place ? `${IMPORT_MAP}
 <link rel="stylesheet" href="${asset('css/reader.css')}">
 ${page.place ? `<link rel="stylesheet" href="${asset('css/world.css')}">` : ''}`;
     const bar = siteBar({ active: 'reading', skipTo: page.skipTo });
-    const scripts = `<script src="${asset('js/theme.js')}" defer></script>${page.place ? `
+    const scripts = `<script src="${asset('js/nav.js')}" defer></script>
+<script src="${asset('js/hoverboard.js')}" defer></script>${page.place ? `
 <script src="${asset('js/eye.js')}" defer></script>
 <script src="${asset('js/uplink.js')}" defer></script>` : ''}`;
     for (const [marker, value] of [['<!-- site:head -->', headBits], ['<!-- site:bar -->', bar], ['<!-- site:scripts -->', scripts]]) {
@@ -528,7 +464,8 @@ export function build() {
   const pages = loadDir('pages');
   const posts = loadDir('posts').filter((p) => !p.draft).sort((a, b) => b.date.localeCompare(a.date));
 
-  out('index.html', homeView(posts, pages));
+  out('index.html', homeView());
+  out('home-pile.json', JSON.stringify(shelfBooks().map(forPile)));
   out('blog/index.html', blogIndexView(posts));
   for (const p of posts) out(`blog/${p.slug}/index.html`, postView(p));
   for (const p of pages) out(`${p.slug}/index.html`, pageView(p));
@@ -547,9 +484,33 @@ export function build() {
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.avif': 'image/avif', '.woff2': 'font/woff2', '.otf': 'font/otf', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.mp4': 'video/mp4' };
 
+// /api/hockey (the broom hockey top 10): on Netlify it's a function
+// (netlify/functions/hockey.mjs) over a Blobs store; here the same code runs
+// over a stand-in kept in memory, so it starts empty each time the server does.
+const hockeyStore = (() => {
+  let saved = null, n = 0;
+  return {
+    load: async () => saved && { data: structuredClone(saved.data), etag: saved.etag },
+    save: async (data, etag) => {
+      if ((saved?.etag) !== etag) return false;
+      saved = { data: structuredClone(data), etag: String(++n) };
+      return true;
+    },
+  };
+})();
+async function hockey(req, res) {
+  const { handle } = await import('./netlify/hockey-board.mjs');
+  let body = '';
+  for await (const chunk of req) body += chunk;
+  const out = await handle(new Request(`http://x${req.url}`, { method: req.method, body: req.method === 'POST' ? body : undefined }), hockeyStore);
+  res.writeHead(out.status, Object.fromEntries(out.headers));
+  res.end(await out.text());
+}
+
 function serve(port = 4321) {
   http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (p === '/api/hockey') return hockey(req, res).catch((e) => { console.error(e); res.writeHead(500).end(); });
     let file = path.join(DIST, p);
     if (!file.startsWith(DIST)) return res.writeHead(403).end();
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
